@@ -64,12 +64,14 @@ function ulozArkusz(zadania, los = Math.random) {
 
 const ostatnie = (wpisy) => Object.fromEntries(wpisy.map((w) => [w.id, w]));
 
-// Dział -> [zdobyte, możliwe], licząc ostatnie podejście do każdego zadania.
-function podsumowanie(wpisy) {
+// Dział -> [zdobyte, możliwe], licząc ostatnie podejście do każdego zadania; ``dzialy`` (id zadania -> dział)
+// ma pierwszeństwo przed działem zapisanym razem z wynikiem.
+function podsumowanie(wpisy, dzialy = {}) {
   const wynik = {};
   for (const w of Object.values(ostatnie(wpisy))) {
-    const [zdobyte, maks] = wynik[w.dzial] || [0, 0];
-    wynik[w.dzial] = [zdobyte + w.punkty, maks + w.maks];
+    const dzial = dzialy[w.id] || w.dzial;
+    const [zdobyte, maks] = wynik[dzial] || [0, 0];
+    wynik[dzial] = [zdobyte + w.punkty, maks + w.maks];
   }
   return wynik;
 }

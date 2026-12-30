@@ -392,7 +392,7 @@
   },
   {
     "id": "2023-czerwiec-5-3",
-    "dzial": "prad_elektryczny",
+    "dzial": "magnetyzm",
     "temat": "Zadanie 5.3",
     "poziom": "rozszerzenie",
     "zrodlo": {
@@ -838,7 +838,7 @@
   },
   {
     "id": "2023-maj-10-3",
-    "dzial": "mechanika",
+    "dzial": "fizyka_jadrowa",
     "temat": "Zadanie 10.3",
     "poziom": "rozszerzenie",
     "zrodlo": {
@@ -1059,7 +1059,7 @@
   },
   {
     "id": "2023-maj-3-2",
-    "dzial": "mechanika",
+    "dzial": "bryla_sztywna",
     "temat": "Zadanie 3.2",
     "poziom": "rozszerzenie",
     "zrodlo": {
@@ -1092,7 +1092,7 @@
   },
   {
     "id": "2023-maj-4-1",
-    "dzial": "fizyka_jadrowa",
+    "dzial": "fale_optyka",
     "temat": "Zadanie 4.1",
     "poziom": "rozszerzenie",
     "zrodlo": {
@@ -1152,7 +1152,7 @@
   },
   {
     "id": "2023-maj-4-3",
-    "dzial": "prad_elektryczny",
+    "dzial": "fale_optyka",
     "temat": "Zadanie 4.3",
     "poziom": "rozszerzenie",
     "zrodlo": {
@@ -1214,7 +1214,7 @@
   },
   {
     "id": "2023-maj-5-1",
-    "dzial": "mechanika",
+    "dzial": "grawitacja",
     "temat": "Zadanie 5.1",
     "poziom": "rozszerzenie",
     "zrodlo": {
@@ -1246,7 +1246,7 @@
   },
   {
     "id": "2023-maj-5-2",
-    "dzial": "mechanika",
+    "dzial": "grawitacja",
     "temat": "Zadanie 5.2",
     "poziom": "rozszerzenie",
     "zrodlo": {
@@ -1459,7 +1459,7 @@
   },
   {
     "id": "2023-maj-7-2",
-    "dzial": "mechanika",
+    "dzial": "magnetyzm",
     "temat": "Zadanie 7.2",
     "poziom": "rozszerzenie",
     "zrodlo": {
@@ -2139,7 +2139,7 @@
   },
   {
     "id": "2024-czerwiec-6-2",
-    "dzial": "mechanika",
+    "dzial": "termodynamika",
     "temat": "Zadanie 6.2",
     "poziom": "rozszerzenie",
     "zrodlo": {
@@ -2290,7 +2290,7 @@
   },
   {
     "id": "2024-czerwiec-8-1",
-    "dzial": "mechanika",
+    "dzial": "elektrostatyka",
     "temat": "Zadanie 8.1",
     "poziom": "rozszerzenie",
     "zrodlo": {
@@ -2574,7 +2574,7 @@
   },
   {
     "id": "2024-grudzien-10-3",
-    "dzial": "elektrostatyka",
+    "dzial": "fizyka_jadrowa",
     "temat": "Zadanie 10.3",
     "poziom": "rozszerzenie",
     "zrodlo": {
@@ -2705,7 +2705,7 @@
   },
   {
     "id": "2024-grudzien-3-1",
-    "dzial": "mechanika",
+    "dzial": "bryla_sztywna",
     "temat": "Zadanie 3.1",
     "poziom": "rozszerzenie",
     "zrodlo": {
@@ -2737,7 +2737,7 @@
   },
   {
     "id": "2024-grudzien-3-2",
-    "dzial": "mechanika",
+    "dzial": "bryla_sztywna",
     "temat": "Zadanie 3.2",
     "poziom": "rozszerzenie",
     "zrodlo": {
@@ -3583,7 +3583,7 @@
   },
   {
     "id": "2024-maj-3-2",
-    "dzial": "mechanika",
+    "dzial": "drgania",
     "temat": "Zadanie 3.2",
     "poziom": "rozszerzenie",
     "zrodlo": {
@@ -3709,7 +3709,7 @@
   },
   {
     "id": "2024-maj-5-1",
-    "dzial": "mechanika",
+    "dzial": "grawitacja",
     "temat": "Zadanie 5.1",
     "poziom": "rozszerzenie",
     "zrodlo": {
@@ -3741,7 +3741,7 @@
   },
   {
     "id": "2024-maj-5-2",
-    "dzial": "mechanika",
+    "dzial": "grawitacja",
     "temat": "Zadanie 5.2",
     "poziom": "rozszerzenie",
     "zrodlo": {
@@ -4201,7 +4201,7 @@
   },
   {
     "id": "2025-maj-12-2",
-    "dzial": "mechanika",
+    "dzial": "fizyka_jadrowa",
     "temat": "Zadanie 12.2",
     "poziom": "rozszerzenie",
     "zrodlo": {
@@ -4233,7 +4233,7 @@
   },
   {
     "id": "2025-maj-12-3",
-    "dzial": "mechanika",
+    "dzial": "fizyka_jadrowa",
     "temat": "Zadanie 12.3",
     "poziom": "rozszerzenie",
     "zrodlo": {
@@ -4298,7 +4298,7 @@
   },
   {
     "id": "2025-maj-2-2",
-    "dzial": "mechanika",
+    "dzial": "bryla_sztywna",
     "temat": "Zadanie 2.2",
     "poziom": "rozszerzenie",
     "zrodlo": {
@@ -4486,7 +4486,7 @@
   },
   {
     "id": "2025-maj-5-2",
-    "dzial": "bryla_sztywna",
+    "dzial": "grawitacja",
     "temat": "Zadanie 5.2",
     "poziom": "rozszerzenie",
     "zrodlo": {
@@ -5125,7 +5125,7 @@
   },
   {
     "id": "2026-maj-3-1",
-    "dzial": "mechanika",
+    "dzial": "bryla_sztywna",
     "temat": "Zadanie 3.1",
     "poziom": "rozszerzenie",
     "zrodlo": {
@@ -5156,7 +5156,7 @@
   },
   {
     "id": "2026-maj-3-2",
-    "dzial": "mechanika",
+    "dzial": "bryla_sztywna",
     "temat": "Zadanie 3.2",
     "poziom": "rozszerzenie",
     "zrodlo": {
@@ -5375,7 +5375,7 @@
   },
   {
     "id": "2026-maj-5-3",
-    "dzial": "mechanika",
+    "dzial": "grawitacja",
     "temat": "Zadanie 5.3",
     "poziom": "rozszerzenie",
     "zrodlo": {
@@ -5406,7 +5406,7 @@
   },
   {
     "id": "2026-maj-5-4",
-    "dzial": "bryla_sztywna",
+    "dzial": "grawitacja",
     "temat": "Zadanie 5.4",
     "poziom": "rozszerzenie",
     "zrodlo": {
@@ -5537,7 +5537,7 @@
   },
   {
     "id": "2026-maj-7-1",
-    "dzial": "mechanika",
+    "dzial": "elektrostatyka",
     "temat": "Zadanie 7.1",
     "poziom": "rozszerzenie",
     "zrodlo": {
@@ -5664,7 +5664,7 @@
   },
   {
     "id": "2026-maj-9",
-    "dzial": "mechanika",
+    "dzial": "magnetyzm",
     "temat": "Zadanie 9",
     "poziom": "rozszerzenie",
     "zrodlo": {

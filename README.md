@@ -86,7 +86,7 @@ Baza obejmuje Formułę 2023: maj i czerwiec 2023, maj, czerwiec i grudzień (pr
 1. `pobierz` ściąga PDF-y arkuszy i zasad oceniania.
 2. `wytnij` znajduje w nich nagłówki zadań i wycina każde zadanie jako obraz. Dzięki temu rysunki, wykresy i wzory wyglądają tak jak na egzaminie. Puste kratki na odpowiedź są usuwane.
 3. Rozwiązanie to wycinek z zasad oceniania CKE.
-4. Dział wynika z kodów podstawy programowej, które CKE podaje przy każdym zadaniu, np. `IV.5` to grawitacja i astronomia.
+4. Dział wynika z kodów podstawy programowej, które CKE podaje przy każdym zadaniu, np. `IV.5` to grawitacja i astronomia. Wszystkie podpunkty jednego zadania mają ten sam dział.
 5. Jeśli liczba punktów w arkuszu i w zasadach oceniania się różni, wycinanie kończy się błędem. Testy sprawdzają też, czy każdy egzamin ma razem 60 punktów.
 
 Tekst z PDF służy tylko do wyszukiwania, bo gubi ułamki i rysunki.

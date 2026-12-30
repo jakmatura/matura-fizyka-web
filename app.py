@@ -316,7 +316,7 @@ def strona_postepy(zadania):
     if not wpisy:
         st.info("Tu pojawią się wyniki po ocenieniu pierwszego zadania.")
         return
-    suma = postepy.podsumowanie(wpisy)
+    suma = postepy.podsumowanie(wpisy, {z["id"]: z["dzial"] for z in zadania})
     zdobyte, maks = (sum(x[i] for x in suma.values()) for i in (0, 1))
     a, b = st.columns(2)
     a.metric("Skuteczność", f"{zdobyte / maks:.0%}", f"{zdobyte} z {maks} pkt", delta_color="off", delta_arrow="off")

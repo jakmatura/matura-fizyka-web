@@ -32,6 +32,7 @@ function zapiszWynik(z, punkty) {
 const losowy = (lista) => lista[Math.floor(Math.random() * lista.length)];
 const opcje = (lista, wybrana) => lista.map(([w, t]) => `<option value="${html(w)}"${w === wybrana ? " selected" : ""}>${html(t)}</option>`).join("");
 const obrazy = (lista, opis) => lista.map((s) => `<img class="wycinek" loading="lazy" src="obrazy/${s}" alt="${html(opis)}">`).join("");
+const dzialyCke = () => Object.fromEntries(CKE.map((z) => [z.id, z.dzial]));
 const ikona = (szablon, dzial, klasa = "") => `<span class="ikona ${klasa}" style="${kolor(dzial)}">${ilustracja(szablon, dzial)}</span>`;
 const znaczek = (dzial) => `<span class="znaczek" style="${kolor(dzial)}">${ikona(null, dzial, "mala")}${html(DZIALY[dzial])}</span>`;
 const cofnij = (adres, tekst) => `<a class="cofnij" href="${adres}">${ZNAKI.wstecz}${tekst}</a>`;
@@ -124,7 +125,7 @@ function stronaStart() {
   const sesje = new Set(CKE.map((z) => `${z.rok}-${z.sesja}`)).size;
   const zycie = NOWE.filter((s) => s.zycie);
   const przyklad = NOWE.find((s) => s.id === "hustawka").zadania[0].animacja;
-  const slaby = najslabszy(podsumowanie(czytaj("postepy", [])));
+  const slaby = najslabszy(podsumowanie(czytaj("postepy", []), dzialyCke()));
   const wyjasnienie = (rys, barwa, tytul, tresc, adres, przycisk) => `<article class="karta wyjasnienie"><header><span class="ikona" style="--d:${barwa}">${ILUSTRACJE[rys]}</span><h3 style="font-size:1.25rem">${tytul}</h3></header>${tresc}<a class="prz bialy" href="${adres}">${przycisk}</a></article>`;
   TRESC.innerHTML = `
     <section class="bohater"><div class="szeroko">
@@ -425,7 +426,7 @@ function stronaArkusz() {
 // --- Postępy -------------------------------------------------------------
 function stronaPostepy() {
   const wpisy = czytaj("postepy", []);
-  const suma = podsumowanie(wpisy);
+  const suma = podsumowanie(wpisy, dzialyCke());
   const razem = [0, 1].map((i) => Object.values(suma).reduce((s, x) => s + x[i], 0));
   const zrobione = new Set(wpisy.map((w) => w.id));
   const proc = ([a, b]) => Math.round((100 * a) / b);

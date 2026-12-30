@@ -37,10 +37,14 @@ def ostatnie(wpisy):
     return {w["id"]: w for w in wpisy}
 
 
-def podsumowanie(wpisy):
-    """``dział -> (zdobyte, możliwe)``, licząc ostatnie podejście do każdego zadania."""
+def podsumowanie(wpisy, dzialy=None):
+    """``dział -> (zdobyte, możliwe)``, licząc ostatnie podejście do każdego zadania.
+
+    ``dzialy`` (id zadania -> dział) ma pierwszeństwo przed działem zapisanym razem z wynikiem.
+    """
     wynik = {}
     for w in ostatnie(wpisy).values():
-        zdobyte, maks = wynik.get(w["dzial"], (0, 0))
-        wynik[w["dzial"]] = (zdobyte + w["punkty"], maks + w["maks"])
+        dzial = (dzialy or {}).get(w["id"], w["dzial"])
+        zdobyte, maks = wynik.get(dzial, (0, 0))
+        wynik[dzial] = (zdobyte + w["punkty"], maks + w["maks"])
     return wynik

@@ -225,11 +225,24 @@ def _wymagania(tekst):
     return kody
 
 
-def _dzial(wymagania):
-    """Dział najczęściej wskazany w wymaganiach; rozdział I (przekrojowy) pomijamy."""
-    rozdzialy = [k.split(".")[0] for k in wymagania]
-    licznik = Counter(DZIALY_PODSTAWY[r] for r in rozdzialy if r in DZIALY_PODSTAWY)
-    return licznik.most_common(1)[0][0] if licznik else None
+def ustal_dzialy(rekordy):
+    """Wpisuje każdemu zadaniu z arkusza jeden dział, wspólny dla wszystkich podpunktów.
+
+    Decyduje najczęstszy rozdział w wymaganiach całego zadania; rozdział I (przekrojowy) pomijamy.
+    Siły, energia i sprawność (rozdział II) przydają się wszędzie, więc mechanika wygrywa tylko
+    z ponad dwukrotną przewagą nad każdym innym działem.
+    """
+    zadania = {}
+    for r in rekordy:
+        z = r["zrodlo"]
+        zadania.setdefault((z["rok"], z["sesja"], z["numer"]), []).append(r)
+    for podpunkty in zadania.values():
+        rozdzialy = [k.split(".")[0] for r in podpunkty for k in r["wymagania"]]
+        licznik = Counter(DZIALY_PODSTAWY[r] for r in rozdzialy if r in DZIALY_PODSTAWY)
+        mechanika = licznik.pop("mechanika", 0)
+        dzial, ile = licznik.most_common(1)[0] if licznik else ("inne", 0)
+        for r in podpunkty:
+            r["dzial"] = "mechanika" if mechanika > 2 * ile else dzial
 
 
 def wytnij(rok, sesja, katalog_pdf, katalog_obrazow):
@@ -272,7 +285,7 @@ def wytnij(rok, sesja, katalog_pdf, katalog_obrazow):
         rekordy.append(
             {
                 "id": f"{prefiks}-{nazwa}",
-                "dzial": _dzial(wymagania),
+                "dzial": None,
                 "temat": f"Zadanie {nazwa.replace('-', '.')}",
                 "poziom": "rozszerzenie",
                 "zrodlo": {"rok": rok, "sesja": sesja, "arkusz": "CKE, Formuła 2023", "numer": n},
@@ -288,12 +301,5 @@ def wytnij(rok, sesja, katalog_pdf, katalog_obrazow):
                 "tagi": [],
             }
         )
-    # Zadania bez kodu działu (same wymagania przekrojowe) dziedziczą dział po sąsiednim podpunkcie.
-    for r in rekordy:
-        if r["dzial"] is None:
-            pokrewne = [
-                x["dzial"] for x in rekordy
-                if x["zrodlo"]["numer"] == r["zrodlo"]["numer"] and x["dzial"]
-            ]
-            r["dzial"] = pokrewne[0] if pokrewne else "inne"
+    ustal_dzialy(rekordy)
     return rekordy

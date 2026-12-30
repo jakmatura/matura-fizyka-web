@@ -1,3 +1,4 @@
+import json
 import os
 import subprocess
 import sys
@@ -5,6 +6,7 @@ from pathlib import Path
 
 import pytest
 
+from matura.arkusze import ustal_dzialy
 from matura.baza import (
     BladBazy,
     dodaj,
@@ -143,3 +145,19 @@ def test_cli_waliduj(tmp_path):
     )
     assert bledny_rezultat.returncode == 1
     assert poprawny_rezultat.returncode == 0
+
+
+def test_podpunkty_jednego_zadania_maja_ten_sam_dzial():
+    baza = wczytaj(Path(__file__).parents[1] / "data" / "zadania.json")
+    przeliczone = json.loads(json.dumps(baza))
+    ustal_dzialy(przeliczone)
+    assert przeliczone == baza
+    dzialy = {}
+    for z in baza:
+        dzialy.setdefault((z["zrodlo"]["rok"], z["zrodlo"]["sesja"], z["zrodlo"]["numer"]), set()).add(z["dzial"])
+    assert all(len(d) == 1 for d in dzialy.values())
+    po_id = {z["id"]: z["dzial"] for z in baza}
+    # Klucz podaje tu tylko sprawność urządzeń (II.21) albo głównie siły i energię, a zadania są z innych działów.
+    assert po_id["2024-czerwiec-6-2"] == "termodynamika" and po_id["2023-maj-3-2"] == "bryla_sztywna"
+    assert po_id["2023-maj-4-1"] == "fale_optyka" and po_id["2026-maj-9"] == "magnetyzm"
+    assert po_id["2024-grudzien-1-2"] == po_id["2026-maj-2-3"] == "mechanika"

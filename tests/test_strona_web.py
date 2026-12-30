@@ -73,7 +73,10 @@ def test_arkusz_ma_60_punktow_z_calych_zadan():
 @wymaga_node
 def test_podsumowanie_jak_w_pythonie():
     wpisy = [{"id": i, "dzial": d, "punkty": p, "maks": m} for i, d, p, m in [("a", "drgania", 1, 3), ("b", "drgania", 2, 2), ("a", "drgania", 3, 3), ("c", "grawitacja", 0, 4)]]
-    assert node(f"console.log(JSON.stringify(podsumowanie({json.dumps(wpisy)})))", "logika.js") == {k: list(v) for k, v in podsumowanie(wpisy).items()}
+    for dzialy in ({}, {"c": "drgania"}):  # dział z bazy ma pierwszeństwo przed zapisanym z wynikiem
+        oczekiwane = {k: list(v) for k, v in podsumowanie(wpisy, dzialy).items()}
+        assert node(f"console.log(JSON.stringify(podsumowanie({json.dumps(wpisy)}, {json.dumps(dzialy)})))", "logika.js") == oczekiwane
+    assert oczekiwane == {"drgania": [5, 9]}
 
 
 @wymaga_node
