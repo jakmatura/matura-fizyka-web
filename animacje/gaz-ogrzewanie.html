@@ -1,0 +1,490 @@
+<!DOCTYPE html><html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>:root { color-scheme: light; --tusz: #1d2733; --szary: #5b6877; --linia: #d5dbe2; }
+* { box-sizing: border-box; }
+body { margin: 0; padding: 2px; font: 16px/1.45 system-ui, sans-serif; color: var(--tusz); background: #fff; }
+svg { display: block; width: 100%; height: auto; }
+svg text { font: 17px system-ui, sans-serif; fill: var(--tusz); }
+.optyka text, .duzy text { font-size: 19px; }
+.optyka text { paint-order: stroke; stroke: #eef5fa; stroke-width: 5px; stroke-linejoin: round; }
+.scena { border: 1px solid var(--linia); border-radius: 8px; overflow: hidden; }
+.chwyt { cursor: grab; }
+.chwyt:active { cursor: grabbing; }
+.podpis { margin: 10px 0 2px; color: var(--szary); font-size: 0.9rem; }
+.suwaki { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 4px 18px; margin: 10px 0; }
+.suwaki label { display: block; }
+.suwaki b { float: right; font-variant-numeric: tabular-nums; }
+.suwaki input { width: 100%; height: 30px; margin: 0; accent-color: #334155; }
+.wartosci { margin: 8px 0; padding: 0; list-style: none; font-variant-numeric: tabular-nums; }
+.wartosci li { padding: 4px 0; }
+.wartosci b { white-space: nowrap; }
+button { font: inherit; margin-top: 10px; padding: 7px 14px; margin-right: 6px; border: 1px solid #334155; border-radius: 6px; background: #fff; color: var(--tusz); cursor: pointer; }
+button[aria-pressed="true"] { background: #e4eafc; border-color: #2f5fe0; }
+button:focus-visible, input:focus-visible { outline: 3px solid #60a5fa; outline-offset: 2px; }
+.sem { font-size: 1.35em; line-height: 1; }
+.gaz text { font-size: 19px; paint-order: stroke; stroke: #fff; stroke-width: 5px; stroke-linejoin: round; }
+.slupki { margin: 10px 0; }
+.slupki > div { display: grid; grid-template-columns: 6.8em 1fr 5.6em; gap: 10px; align-items: center; padding: 3px 0; }
+.slupki > div > i { display: flex; height: 16px; border-radius: 4px; background: #eef1f5; overflow: hidden; }
+.slupki u { flex: none; }
+.slupki > div > b { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+/* Wygląd animacji w wersji webowej; dołączany do stylu z src/matura/animacje/. */
+@font-face { font-family: Lexend; font-weight: 100 900; font-display: swap; src: url(../vendor/lexend/lexend-latin-wght-normal.woff2) format("woff2"); unicode-range: U+0000-00FF, U+2000-206F, U+2212; }
+@font-face { font-family: Lexend; font-weight: 100 900; font-display: swap; src: url(../vendor/lexend/lexend-latin-ext-wght-normal.woff2) format("woff2"); unicode-range: U+0100-02BA, U+1E00-1E9F; }
+:root { --tusz: #24222a; --szary: #5f5d69; --linia: #e3e3ea; }
+body { font-family: Lexend, system-ui, sans-serif; font-size: 15px; padding: 0 0 6px; }
+svg text { font-family: Lexend, system-ui, sans-serif; font-size: 16px; }
+.scena { border: 0; border-radius: 10px; }
+.podpis { margin-top: 12px; }
+.suwaki { gap: 6px 22px; margin: 14px 0; }
+.suwaki input { accent-color: #2f5fe0; }
+.wartosci { padding: 8px 14px; border-radius: 12px; background: #f6f6fa; }
+button { min-height: 44px; padding: 8px 18px; margin-right: 10px; font-weight: 600; border: 2px solid #e3e3ea; border-bottom-width: 4px; border-radius: 12px; }
+/* Skrócony widok na stronie startowej: sama scena i pierwszy wynik. */
+.skrot #animacja > :not(.scena):not(.wartosci), .skrot .wartosci li:nth-child(n + 2) { display: none; }
+.skrot .wartosci { margin-bottom: 0; font-size: 1.12rem; }
+</style></head><body><div id="animacja"></div><script>document.body.classList.toggle("skrot", /[?&]skrot/.test(location.search));</script><script>// Narzędzia wspólne dla animacji.
+const G = 9.81;
+
+function liczba(x, miejsca = 2) {
+  return x.toFixed(miejsca).replace(".", ",").replace("-", "−");
+}
+
+function ogranicz(x, od, do_) {
+  return Math.min(do_, Math.max(od, x));
+}
+
+// Strzałka SVG od (x, y) o składowych (dx, dy); za krótka nie jest rysowana.
+function strzalka(element, x, y, dx, dy) {
+  const d = Math.hypot(dx, dy);
+  if (d < 3) return element.setAttribute("d", "");
+  const [ux, uy] = [dx / d, dy / d];
+  const grot = Math.min(12, d);
+  const [bx, by] = [x + dx - ux * grot, y + dy - uy * grot];
+  element.setAttribute(
+    "d",
+    `M${x} ${y}L${bx} ${by}M${bx - uy * 5} ${by + ux * 5}L${x + dx} ${y + dy}L${bx + uy * 5} ${by - ux * 5}Z`
+  );
+}
+
+// Chwytanie obiektu myszą lub palcem; ``ruch`` dostaje współrzędne w układzie rysunku.
+function chwytanie(svg, obiekt, ruch, koniec = () => {}) {
+  let trzyma = false;
+  const punkt = (z) => new DOMPoint(z.clientX, z.clientY).matrixTransform(svg.getScreenCTM().inverse());
+  // Samo touch-action nie działa na grupach SVG: przeglądarka przerywała chwyt i przewijała stronę.
+  obiekt.addEventListener("touchstart", (z) => z.preventDefault(), { passive: false });
+  obiekt.addEventListener("pointerdown", (z) => {
+    trzyma = true;
+    obiekt.setPointerCapture(z.pointerId);
+    z.preventDefault();
+    ruch(punkt(z));
+  });
+  obiekt.addEventListener("pointermove", (z) => trzyma && ruch(punkt(z)));
+  const pusc = () => {
+    if (trzyma) koniec();
+    trzyma = false;
+  };
+  obiekt.addEventListener("pointerup", pusc);
+  obiekt.addEventListener("pointercancel", pusc);
+}
+
+// Pętla animacji; ``klatka`` dostaje czas od poprzedniej klatki w sekundach.
+function petla(klatka) {
+  let poprzednio = null;
+  const krok = (teraz) => {
+    klatka(poprzednio === null ? 0 : Math.min(0.05, (teraz - poprzednio) / 1000));
+    poprzednio = teraz;
+    requestAnimationFrame(krok);
+  };
+  requestAnimationFrame(krok);
+}
+
+function suwak(id, opis, od, do_, krok) {
+  return `<label>${opis} <b id="w${id}"></b><input type="range" id="${id}" min="${od}" max="${do_}" step="${krok}"></label>`;
+}
+
+function legenda(x, y, pozycje) {
+  return `<g transform="translate(${x} ${y})">${pozycje
+    .map(([kolor, opis], i) => `<path d="M0 ${24 * i}h22" stroke="${kolor}" stroke-width="5"/><text x="30" y="${24 * i + 6}">${opis}</text>`)
+    .join("")}</g>`;
+}
+
+// Suwaki oraz przyciski „Zatrzymaj” i „Dane z zadania”; zwraca obiekt z polem ``stoi``.
+function sterowanie(element, nazwy, ustaw, wroc) {
+  const $ = (id) => element.querySelector("#" + id);
+  const stan = { stoi: false };
+  for (const nazwa of nazwy) $(nazwa).addEventListener("input", (z) => ustaw(nazwa, +z.target.value));
+  $("stop").addEventListener("click", () => {
+    stan.stoi = !stan.stoi;
+    $("stop").textContent = stan.stoi ? "Wznów" : "Zatrzymaj";
+  });
+  $("powrot").addEventListener("click", wroc);
+  return stan;
+}
+
+const PRZYCISKI = '<button id="stop">Zatrzymaj</button><button id="powrot">Dane z zadania</button>';
+
+// Wspólne części animacji o gazie: przemiany, cylinder z cząsteczkami, układ współrzędnych i słupki.
+const R = 8.31;
+const BARWY = { W: "#0f9d77", Q: "#e0574a", odd: "#3b7ddd", U: "#8b5cf6", T: "#d9822b" };
+
+// Przemiana między stanami [V, p]; na wykresie p(V) odcinek prosty albo izoterma. ``cv`` w jednostkach R.
+// W to praca wykonana przez gaz, Q ciepło pobrane (ujemne: oddane).
+function przemiana([Va, pa], [Vb, pb], izoterma = false, cv = 1.5) {
+  const W = izoterma ? pa * Va * Math.log(Vb / Va) : ((pa + pb) / 2) * (Vb - Va);
+  const dU = cv * (pb * Vb - pa * Va);
+  return { W, dU, Q: dU + W };
+}
+
+// Stan [V, p] w części t (od 0 do 1) przemiany.
+function stanPrzemiany([Va, pa], [Vb, pb], t, izoterma = false) {
+  const V = Va + (Vb - Va) * t;
+  return [V, izoterma ? (pa * Va) / V : pa + (pb - pa) * t];
+}
+
+// Liczba bez zbędnych zer na końcu.
+const krotko = (x, miejsca = 2) => liczba(+x.toFixed(miejsca), miejsca).replace(/(,\d*?)0+$/, "$1").replace(/,$/, "");
+
+// Indeks dolny i górny: w HTML oraz w tekście SVG.
+const dol = (a, b) => `<i>${a}</i><sub>${b}</sub>`;
+const ind = (a, b, dy = 5) => `${a}<tspan dy="${dy}" style="font-size:72%">${b}</tspan>`;
+
+const OPIS_SILY = "Czarna strzałka to siła, która trzyma tłok.";
+
+function barwaGazu(T) {
+  const t = ogranicz(T, 0, 1);
+  const [a, b] = t < 0.5 ? [[176, 208, 246], [250, 232, 190]] : [[250, 232, 190], [246, 160, 134]];
+  const u = t < 0.5 ? 2 * t : 2 * t - 1;
+  return `rgb(${a.map((k, i) => Math.round(k + (b[i] - k) * u)).join(",")})`;
+}
+
+// Poziomy cylinder: zamknięty z lewej w punkcie x, z prawej tłok. ``rysuj`` dostaje długość gazu w pikselach,
+// temperaturę względną (0 do 1), długość strzałki siły trzymającej tłok i znak wymiany ciepła.
+function cylinder(id, { x, y, dlugosc, wysokosc = 80, ile = 30, blokada = false, otwarty = 16 }) {
+  const czastki = Array.from({ length: ile }, () => {
+    const kat = Math.random() * 2 * Math.PI;
+    return { u: Math.random(), v: Math.random(), a: Math.cos(kat), b: Math.sin(kat) };
+  });
+  const [r, dno] = [4, y + wysokosc];
+  const svg = `
+    <rect id="${id}gaz" x="${x}" y="${y}" height="${wysokosc}"/>
+    <g fill="#334155">${czastki.map((_, i) => `<circle id="${id}c${i}" r="${r}"/>`).join("")}</g>
+    <path d="M${x + dlugosc + otwarty} ${y - 4}H${x - 4}V${dno + 4}H${x + dlugosc + otwarty}" fill="none" stroke="#475569" stroke-width="7"/>
+    <g id="${id}tlok"><rect y="${y}" width="14" height="${wysokosc}" fill="#64748b"/>${blokada ? `<path d="M14 ${y}h14v16h-14ZM14 ${dno}h14v-16h-14Z" fill="#1d2733"/>` : ""}<path id="${id}sila" fill="#1d2733" stroke="#1d2733" stroke-width="5"/></g>
+    <g id="${id}cieplo"><path id="${id}strzalka" stroke-width="9"/><text id="${id}opis" x="${x + 44}" y="${dno + 31}"></text></g>`;
+  return {
+    svg,
+    rysuj(element, { s, T, F = 0, Q = 0, dt = 0, widac = ile }) {
+      const $ = (n) => element.querySelector("#" + id + n);
+      $("gaz").setAttribute("width", s);
+      $("gaz").setAttribute("fill", barwaGazu(T));
+      $("tlok").setAttribute("transform", `translate(${x + s} 0)`);
+      strzalka($("sila"), 14 + F, y + wysokosc / 2, -F, 0);
+      const v = 40 + 190 * Math.sqrt(Math.max(0, T)); // prędkość cząsteczek rośnie jak pierwiastek z temperatury
+      czastki.forEach((c, i) => {
+        c.u += (c.a * v * dt) / Math.max(20, s - 2 * r);
+        c.v += (c.b * v * dt) / (wysokosc - 2 * r);
+        if (c.u < 0 || c.u > 1) [c.a, c.u] = [-c.a, ogranicz(c.u, 0, 1)];
+        if (c.v < 0 || c.v > 1) [c.b, c.v] = [-c.b, ogranicz(c.v, 0, 1)];
+        $("c" + i).setAttribute("cx", x + r + c.u * (s - 2 * r));
+        $("c" + i).setAttribute("cy", y + r + c.v * (wysokosc - 2 * r));
+        $("c" + i).setAttribute("visibility", i < widac ? "visible" : "hidden");
+      });
+      $("cieplo").setAttribute("visibility", Q ? "visible" : "hidden");
+      const barwa = Q > 0 ? BARWY.Q : BARWY.odd;
+      $("strzalka").setAttribute("stroke", barwa);
+      $("strzalka").setAttribute("fill", barwa);
+      strzalka($("strzalka"), x + 24, Q > 0 ? dno + 38 : dno + 6, 0, Q > 0 ? -32 : 32);
+      $("opis").textContent = Q > 0 ? "pobiera ciepło" : "oddaje ciepło";
+    },
+  };
+}
+
+// Układ współrzędnych z siatką; ``osie`` przyjmuje podziałki [wartość, opis].
+function uklad({ x, y, szer, wys, xmax, ymax }) {
+  const X = (v) => x + (v / xmax) * szer;
+  const Y = (p) => y - (p / ymax) * wys;
+  return {
+    X,
+    Y,
+    zX: (px) => ((px - x) / szer) * xmax,
+    zY: (py) => ((y - py) / wys) * ymax,
+    osie: (osX, osY, opisX, opisY) => `
+      <path d="${osX.map(([v]) => `M${X(v)} ${y}V${y - wys}`).join("")}${osY.map(([p]) => `M${x} ${Y(p)}H${x + szer}`).join("")}" stroke="#c3ccd6" stroke-dasharray="6 5"/>
+      <path d="M${x} ${y + 6}V${y - wys - 14}M${x - 6} ${y}H${x + szer + 14}" stroke="#1d2733" stroke-width="3"/>
+      <path d="M${x - 6} ${y - wys - 10}l6 -14l6 14ZM${x + szer + 10} ${y - 6}l14 6l-14 6Z" fill="#1d2733"/>
+      ${osX.map(([v, o]) => `<text x="${X(v)}" y="${y + 26}" text-anchor="middle">${o}</text>`).join("")}
+      ${osY.map(([p, o]) => `<text x="${x - 12}" y="${Y(p) + 6}" text-anchor="end">${o}</text>`).join("")}
+      <text x="${x - 14}" y="${y + 22}" text-anchor="end">0</text>
+      <text x="${x + szer + 20}" y="${y + 26}" text-anchor="end">${opisX}</text>
+      <text x="${x + 14}" y="${y - wys - 8}">${opisY}</text>`,
+  };
+}
+
+// Ścieżka SVG przemiany w układzie ``u``.
+function sciezka(u, a, b, izoterma = false) {
+  const n = izoterma ? 40 : 1;
+  return [...Array(n + 1).keys()].map((i) => stanPrzemiany(a, b, i / n, izoterma)).map(([V, p], i) => `${i ? "L" : "M"}${u.X(V)} ${u.Y(p)}`).join("");
+}
+
+// Przemiana w kółko: 4 s od początku do końca, chwila postoju i szybki powrót. Zwraca część przemiany od 0 do 1.
+const OBIEG = 6;
+const wKolko = (czas) => (czas < 4 ? czas / 4 : czas < 5 ? 1 : 6 - czas);
+
+// Grot pokazujący kierunek w środku odcinka z (x1, y1) do (x2, y2).
+function grot(x1, y1, x2, y2) {
+  const kat = (Math.atan2(y2 - y1, x2 - x1) * 180) / Math.PI;
+  return `<path d="M-7 -8L9 0L-7 8Z" transform="translate(${(x1 + x2) / 2} ${(y1 + y2) / 2}) rotate(${kat})"/>`;
+}
+
+// Uchwyt do przeciągania z dużym polem dotyku.
+const uchwyt = (id, barwa = "#1d2733") => `<g id="${id}" class="chwyt"><circle r="30" fill="transparent"/><circle r="11" fill="${barwa}" stroke="#fff" stroke-width="3"/></g>`;
+
+// Słupki pod rysunkiem: [id, opis]; ``slupek`` ustawia części [wartość, barwa] i podpis.
+const slupki = (lista) => `<div class="slupki">${lista.map(([id, opis]) => `<div><span>${opis}</span><i id="${id}"></i><b id="o${id}"></b></div>`).join("")}</div>`;
+
+function slupek(element, id, czesci, max, opis = "") {
+  element.querySelector("#" + id).innerHTML = czesci.map(([w, barwa]) => `<u style="width:${ogranicz((100 * Math.abs(w)) / max, 0, 100)}%;background:${barwa}"></u>`).join("");
+  element.querySelector("#o" + id).innerHTML = opis;
+}
+
+// Ten sam gaz ogrzewany raz w stałej objętości, raz pod stałym ciśnieniem (maj 2023).
+const fizyka = {
+  // Przyrost temperatury po dostarczeniu ciepła Q; ``cv`` w jednostkach R.
+  przyrost: (Q, n, cv, staleCisnienie) => Q / (n * (cv + (staleCisnienie ? 1 : 0)) * R),
+  praca: (Q, cv) => Q / (cv + 1), // pod stałym ciśnieniem W = p·ΔV = nRΔT
+  energiaCzasteczki: (T) => 1.5 * 1.38e-23 * T,
+};
+
+const ANIMACJA = {
+  fizyka,
+  start(element, dane) {
+    const $ = (id) => element.querySelector("#" + id);
+    ({ proporcje, przyrosty, praca })[dane.widok]();
+
+    // Dwa cylindry obok siebie: z lewej tłok zablokowany, z prawej swobodny.
+    function dwaCylindry() {
+      const lewy = cylinder("a", { x: 58, y: 40, dlugosc: 236, wysokosc: 72, ile: 20, blokada: true });
+      const prawy = cylinder("b", { x: 372, y: 40, dlugosc: 226, wysokosc: 72, ile: 20 });
+      return { lewy, prawy, svg: `<text x="58" y="24">stała objętość</text><text x="372" y="24">stałe ciśnienie</text>${lewy.svg}${prawy.svg}` };
+    }
+
+    // 6.1: siła parcia od temperatury i objętość od energii kinetycznej cząsteczek.
+    function proporcje() {
+      const [Y0, WYS, TP] = [404, 440, 300];
+      const ZAKRES = [100, 600];
+      const c = dwaCylindry();
+      const u1 = uklad({ x: 58, y: Y0, szer: 226, wys: 206, xmax: 640, ymax: 2.15 });
+      const u2 = uklad({ x: 372, y: Y0, szer: 226, wys: 206, xmax: 640, ymax: 2.15 });
+      element.innerHTML = `
+        <div class="scena"><svg id="scena" class="gaz" viewBox="0 0 640 ${WYS}" role="img" aria-label="Dwa cylindry z ogrzewanym gazem i dwa wykresy proporcjonalności">
+          <rect width="640" height="${WYS}" fill="#fff"/>
+          ${c.svg}
+          ${u1.osie([], [], "", "siła parcia").replace(">0</text>", ' id="zero">0</text>')}${u2.osie([], [], "", "objętość")}
+          <g id="kelwiny">${[200, 400].map((T) => `<text x="${u1.X(T)}" y="${Y0 + 26}" text-anchor="middle">${T}</text>`).join("")}<text x="306" y="${Y0 + 26}" text-anchor="end">T, K</text></g>
+          <g id="celsjusze"><text x="58" y="${Y0 + 26}" text-anchor="middle">−273</text><text x="${u1.X(273)}" y="${Y0 + 26}" text-anchor="middle">0</text><text x="306" y="${Y0 + 26}" text-anchor="end">t, °C</text><path d="M${u1.X(273)} ${Y0}V${Y0 - 206}" stroke="#1d2733" stroke-width="2"/></g>
+          <text x="620" y="${Y0 + 26}" text-anchor="end">energia kin.</text>
+          <path d="M${u1.X(0)} ${Y0}L${u1.X(640)} ${u1.Y(640 / TP)}" stroke="${BARWY.T}" stroke-width="4"/><path d="M${u2.X(0)} ${Y0}L${u2.X(640)} ${u2.Y(640 / TP)}" stroke="${BARWY.W}" stroke-width="4"/>
+          <path id="linie" fill="none" stroke="#64748b" stroke-width="2" stroke-dasharray="3 5"/>
+          ${uchwyt("raczka", BARWY.T)}${uchwyt("raczka2", BARWY.W)}
+        </svg></div>
+        <p class="podpis">Przeciągaj punkty po wykresach: ogrzewasz oba gazy. ${OPIS_SILY}</p>
+        <div class="suwaki">${suwak("T", "Temperatura <i>T</i>", ...ZAKRES, 5)}</div>
+        <ul class="wartosci"><li id="li0"></li><li id="li1"></li></ul>
+        ${PRZYCISKI}<button id="skala" aria-pressed="false">Skala Celsjusza</button>`;
+      let T, celsjusz = false;
+      function ustaw(_, w) {
+        T = Math.round(ogranicz(w, ...ZAKRES) / 5) * 5;
+        opisz();
+      }
+      function wroc() {
+        T = dane.T;
+        celsjusz = false;
+        opisz();
+      }
+      function opisz() {
+        const k = T / TP;
+        $("T").value = T;
+        $("wT").textContent = celsjusz ? `${String(T - 273).replace("-", "−")} °C` : `${T} K`;
+        $("skala").setAttribute("aria-pressed", celsjusz);
+        for (const id of ["kelwiny", "zero"]) $(id).setAttribute("visibility", celsjusz ? "hidden" : "visible");
+        $("celsjusze").setAttribute("visibility", celsjusz ? "visible" : "hidden");
+        const [x1, y1, x2, y2] = [u1.X(T), u1.Y(k), u2.X(T), u2.Y(k)];
+        $("raczka").setAttribute("transform", `translate(${x1} ${y1})`);
+        $("raczka2").setAttribute("transform", `translate(${x2} ${y2})`);
+        $("linie").setAttribute("d", `M58 ${y1}H${x1}V${Y0}M372 ${y2}H${x2}V${Y0}`);
+        $("li0").innerHTML = celsjusz
+          ? "W stopniach Celsjusza prosta nie przechodzi przez zero, więc siła <b>nie jest proporcjonalna do <i>t</i></b>. Trzeba liczyć od −273 °C, czyli w kelwinach"
+          : `Temperatura bezwzględna to ${krotko(k)} · 300 K, a siła parcia to też <b>${krotko(k)}</b> · siła w 300 K: wprost proporcjonalne`;
+        $("li1").innerHTML = `Średnia energia kinetyczna cząsteczki to 3/2 <i>kT</i> = ${liczba(fizyka.energiaCzasteczki(T) * 1e21, 1)} · 10<sup>−21</sup> J. To <b>${krotko(k)}</b> wartości z 300 K, tak samo jak objętość`;
+      }
+      chwytanie($("scena"), $("raczka"), (q) => ustaw("T", u1.zX(q.x)));
+      chwytanie($("scena"), $("raczka2"), (q) => ustaw("T", u2.zX(q.x)));
+      $("skala").addEventListener("click", () => {
+        celsjusz = !celsjusz;
+        opisz();
+      });
+      const stan = sterowanie(element, ["T"], ustaw, wroc);
+      wroc();
+      petla((dt) => {
+        if (stan.stoi) dt = 0;
+        const barwa = (T - 60) / 560;
+        c.lewy.rysuj(element, { s: 130, T: barwa, F: 38 * (T / TP), dt });
+        c.prawy.rysuj(element, { s: 86 * (T / TP), T: barwa, F: 38, dt });
+      });
+    }
+
+    // 6.2: to samo ciepło, różne przyrosty temperatury.
+    function przyrosty() {
+      const [Y0, WYS] = [420, 456];
+      const c = dwaCylindry();
+      const u = uklad({ x: 78, y: Y0, szer: 480, wys: 214, xmax: 310, ymax: 26 });
+      const ZAKRES = [20, 300];
+      element.innerHTML = `
+        <div class="scena"><svg id="scena" class="gaz" viewBox="0 0 640 ${WYS}" role="img" aria-label="Dwa cylindry ogrzewane tym samym ciepłem i wykres przyrostu temperatury">
+          <rect width="640" height="${WYS}" fill="#fff"/>
+          ${c.svg}
+          ${u.osie([100, 200, 300].map((q) => [q, q]), [5, 10, 15, 20, 25].map((t) => [t, t % 10 ? "" : t]), "", "ΔT, K")}
+          <text x="636" y="${Y0 - 12}" text-anchor="end">Q, J</text>
+          <path id="l1" stroke="${BARWY.T}" stroke-width="4"/><path id="l2" stroke="${BARWY.W}" stroke-width="4"/>
+          <text id="n1" text-anchor="end" style="fill:#a55a10">stała objętość</text><text id="n2" style="fill:#0b7a5c">stałe ciśnienie</text>
+          <path id="linie" fill="none" stroke="#64748b" stroke-width="2" stroke-dasharray="3 5"/>
+          <circle id="k1" r="8" fill="${BARWY.T}" stroke="#fff" stroke-width="3"/><circle id="k2" r="8" fill="${BARWY.W}" stroke="#fff" stroke-width="3"/>
+          ${uchwyt("raczka")}
+        </svg></div>
+        <p class="podpis">Przeciągaj czarny punkt: do obu cylindrów dostarczasz tyle samo ciepła. Przesunięcie tłoka jest powiększone.</p>
+        <div class="suwaki">${suwak("Q", "Dostarczone ciepło <i>Q</i>", ...ZAKRES, 5)}</div>
+        ${slupki([["s0", dol("ΔT", 1)], ["s1", dol("ΔT", 2)], ["s2", dol("ΔU", 1)], ["s3", dol("ΔU", 2)]])}
+        <ul class="wartosci"><li id="li0"></li><li id="li1"></li></ul>
+        ${PRZYCISKI}`;
+      let Q, czas = 2;
+      const dT = (q, p) => fizyka.przyrost(q, dane.n, dane.cv, p);
+      for (const [i, p] of [[1, false], [2, true]]) {
+        $("l" + i).setAttribute("d", `M${u.X(0)} ${Y0}L${u.X(310)} ${u.Y(dT(310, p))}`);
+        $("n" + i).setAttribute("x", p ? u.X(196) : u.X(172));
+        $("n" + i).setAttribute("y", p ? u.Y(5.4) : u.Y(16.4));
+      }
+      function ustaw(_, w) {
+        Q = Math.round(ogranicz(w, ...ZAKRES) / 5) * 5;
+        opisz();
+      }
+      function wroc() {
+        Q = dane.Q;
+        opisz();
+      }
+      function opisz() {
+        const [a, b] = [dT(Q, false), dT(Q, true)];
+        $("Q").value = Q;
+        $("wQ").textContent = Q + " J";
+        $("raczka").setAttribute("transform", `translate(${u.X(Q)} ${Y0})`);
+        $("linie").setAttribute("d", `M${u.X(Q)} ${Y0 - 12}V${u.Y(a)}H78M${u.X(Q)} ${u.Y(b)}H78`);
+        slupek(element, "s0", [[a, BARWY.T]], 25, liczba(a, 1) + " K");
+        slupek(element, "s1", [[b, BARWY.T]], 25, liczba(b, 1) + " K");
+        slupek(element, "s2", [[a, BARWY.U]], 25);
+        slupek(element, "s3", [[b, BARWY.U]], 25);
+        $("li0").innerHTML = "Tłok zablokowany: gaz nie wykonuje pracy, więc <b>całe ciepło</b> zwiększa energię wewnętrzną";
+        $("li1").innerHTML = "Tłok swobodny: gaz go wypycha, więc część ciepła idzie na pracę, a energia wewnętrzna i temperatura <b>rosną mniej</b>";
+      }
+      chwytanie($("scena"), $("raczka"), (q) => ustaw("Q", u.zX(q.x)));
+      const stan = sterowanie(element, ["Q"], ustaw, wroc);
+      wroc();
+      petla((dt) => {
+        if (stan.stoi) dt = 0;
+        czas = (czas + dt) % OBIEG;
+        const q = Q * wKolko(czas);
+        const [a, b] = [dT(q, false), dT(q, true)];
+        const grzeje = czas < 4 ? 1 : 0;
+        c.lewy.rysuj(element, { s: 110, T: 0.2 + a / 32, F: 34 + 1.2 * a, Q: grzeje, dt });
+        c.prawy.rysuj(element, { s: 110 + 5 * b, T: 0.2 + b / 32, F: 34, Q: grzeje, dt });
+        [[1, a], [2, b]].forEach(([i, t]) => {
+          $("k" + i).setAttribute("cx", u.X(q));
+          $("k" + i).setAttribute("cy", u.Y(t));
+        });
+      });
+    }
+
+    // 6.3: praca pod stałym ciśnieniem jako pole prostokąta p·ΔV.
+    function praca() {
+      const [X0, Y0, WYS, TP] = [212, 410, 446, 300];
+      const u = uklad({ x: X0, y: Y0, szer: 372, wys: 236, xmax: 1.32, ymax: 3300 });
+      const cyl = cylinder("k", { x: 40, y: 12, dlugosc: 556 });
+      const ZAKRES = { Q: [20, 300], p: [1000, 3000] };
+      element.innerHTML = `
+        <div class="scena"><svg id="scena" class="gaz" viewBox="0 0 640 ${WYS}" role="img" aria-label="Cylinder ze swobodnym tłokiem nad wykresem ciśnienia od przyrostu objętości">
+          <rect width="640" height="${WYS}" fill="#fff"/>
+          <path id="pion" stroke="#64748b" stroke-width="2" stroke-dasharray="3 5"/>${cyl.svg}
+          <path id="pole" fill="${BARWY.W}" opacity="0.3"/>
+          ${u.osie([0.4, 0.8, 1.2].map((v) => [v, liczba(v, 1)]), [1000, 2000, 3000].map((p) => [p, p]), "", "p, hPa")}
+          <text x="636" y="${Y0 - 12}" text-anchor="end">ΔV, dm³</text>
+          <path id="izobara" stroke="#334155" stroke-width="4"/>
+          
+          <text id="napis" text-anchor="middle">W</text>
+          <circle id="punkt" r="8" fill="${BARWY.T}" stroke="#fff" stroke-width="3"/>
+          ${uchwyt("raczka")}
+        </svg></div>
+        <p class="podpis" id="podpis"></p>
+        <div class="suwaki">${suwak("Q", `Dostarczone ciepło ${dol("Q", 2)}`, ...ZAKRES.Q, 5)}${suwak("p", "Ciśnienie gazu <i>p</i>", ...ZAKRES.p, 50)}</div>
+        <button id="gaz1">Gaz jednoatomowy</button><button id="gaz2">Gaz dwuatomowy</button>
+        ${slupki([["s0", `Ciepło ${dol("Q", 2)}`], ["s1", dol("ΔU", 2)], ["s2", `Praca ${dol("W", 2)}`]])}
+        <ul class="wartosci"><li id="li0"></li><li id="li1"></li></ul>
+        ${PRZYCISKI}`;
+      let Q, p, cv, czas = 2.4;
+      const dV = (q) => (fizyka.praca(q, cv) / (p * 100)) * 1e3; // dm³
+      function ustaw(nazwa, w) {
+        if (nazwa === "Q") Q = Math.round(ogranicz(w, ...ZAKRES.Q) / 5) * 5;
+        if (nazwa === "p") p = Math.round(ogranicz(w, ...ZAKRES.p) / 50) * 50;
+        opisz();
+      }
+      function wroc() {
+        ({ Q, cv } = dane);
+        p = dane.p;
+        opisz();
+      }
+      function opisz() {
+        const [W, dT] = [fizyka.praca(Q, cv), fizyka.przyrost(Q, dane.n, cv, true)];
+        const V0 = (dane.n * R * TP * 1000) / (p * 100);
+        $("Q").value = Q;
+        $("p").value = p;
+        $("wQ").textContent = Q + " J";
+        $("wp").textContent = p + " hPa";
+        $("gaz1").setAttribute("aria-pressed", cv === 1.5);
+        $("gaz2").setAttribute("aria-pressed", cv === 2.5);
+        const [x, y] = [u.X(dV(Q)), u.Y(p)];
+        $("raczka").setAttribute("transform", `translate(${x} ${y})`);
+        $("izobara").setAttribute("d", `M${X0} ${y}H${x}`);
+        $("pole").setAttribute("d", `M${X0} ${Y0}V${y}H${x}V${Y0}Z`);
+        $("napis").setAttribute("x", (X0 + x) / 2);
+        $("napis").setAttribute("y", (y + Y0) / 2 + 6);
+        slupek(element, "s0", [[Q - W, BARWY.U], [W, BARWY.W]], 300, Q + " J");
+        slupek(element, "s1", [[Q - W, BARWY.U]], 300, krotko(Q - W, 1) + " J");
+        slupek(element, "s2", [[W, BARWY.W]], 300, krotko(W, 1) + " J");
+        $("podpis").innerHTML = `Przeciągaj punkt na końcu odcinka. Zadanie nie podaje ciśnienia ani temperatury początkowej; przyjęliśmy 300 K, więc objętość rośnie z ${liczba(V0, 1)} do ${liczba(V0 + dV(Q), 1)} dm³. Przesunięcie tłoka jest powiększone.`;
+        const cp = krotko(cv + 1, 1);
+        $("li0").innerHTML = `Δ<i>T</i><sub>2</sub> = <i>Q</i><sub>2</sub> / (<i>n</i> · ${cp}<i>R</i>) = ${Q} J / (${cp} · 8,31 J/K) = <b>${liczba(dT)} K</b>`;
+        $("li1").innerHTML = `<i>W</i><sub>2</sub> = <i>p</i>Δ<i>V</i> = <i>nR</i>Δ<i>T</i><sub>2</sub> = 1/${cp} · <i>Q</i><sub>2</sub> = <b>${krotko(W, 1)} J</b>, przy każdym ciśnieniu tyle samo`;
+      }
+      const gaz = (wartosc) => () => {
+        cv = wartosc;
+        opisz();
+      };
+      $("gaz1").addEventListener("click", gaz(1.5));
+      $("gaz2").addEventListener("click", gaz(2.5));
+      chwytanie($("scena"), $("raczka"), (q) => {
+        ustaw("p", u.zY(q.y));
+        ustaw("Q", (Math.max(0, u.zX(q.x)) * p * 100 * (cv + 1)) / 1000);
+      });
+      const stan = sterowanie(element, ["Q", "p"], ustaw, wroc);
+      wroc();
+      petla((dt) => {
+        if (stan.stoi) dt = 0;
+        czas = (czas + dt) % OBIEG;
+        const q = Q * wKolko(czas);
+        const x = u.X(dV(q));
+        cyl.rysuj(element, { s: x - 40, T: 0.35 + (0.04 * q) / (cv + 1) / 8, F: Math.min(626 - x - 14, 20 + p / 60), Q: czas < 4 ? 1 : 0, dt });
+        $("punkt").setAttribute("cx", x);
+        $("punkt").setAttribute("cy", u.Y(p));
+        $("pion").setAttribute("d", `M${x} 96V${u.Y(p) - 8}`);
+      });
+    }
+  },
+};
+
+ANIMACJA.start(document.getElementById("animacja"), JSON.parse(decodeURIComponent(location.hash.slice(1))));</script></body></html>
