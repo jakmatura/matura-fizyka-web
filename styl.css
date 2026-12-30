@@ -91,6 +91,13 @@ main { outline: none; padding: 30px 0 64px; min-height: 70vh; }
 .plan li::before, .krok h3::before { content: counter(krok); flex: none; display: inline-grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: var(--zolty); font-weight: 700; font-size: 0.98rem; }
 .powrot { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 18px; margin-top: 30px; padding: 16px; }
 .powrot div { flex: 1 1 200px; }
+.list { background: var(--tablica); color: #fff; margin: 176px 0 -64px; padding: 40px 0 52px; }
+main > .list:first-child { margin-top: 112px; }
+.list .wasko { position: relative; }
+.list .wasko::before { content: ""; position: absolute; bottom: calc(100% + 40px); left: 20px; width: 172px; aspect-ratio: 460 / 312; background: url(jak.webp) center bottom / contain no-repeat; }
+.list h1, .list h2 { font-size: clamp(1.75rem, 5vw, 2.3rem); color: var(--zolty); }
+.list p { margin: 16px 0 0; color: #e9e8ee; font-size: 1.04rem; line-height: 1.7; }
+.list .rzad { margin-top: 26px; }
 
 /* Filtry i mapa zadań CKE */
 .dzialy { display: flex; gap: 9px; margin: 18px -20px 0; padding: 3px 20px 12px; overflow-x: auto; scrollbar-width: thin; }
@@ -207,6 +214,7 @@ footer p { max-width: 62em; }
   .pokaz { padding: 12px; margin: 78px -4px 0; }
   .pokaz::before { width: 128px; left: auto; right: 26px; margin: 0; }
   .jak { width: 84px; }
+  .list .wasko::before { left: 16px; }
   /* Wycinki z arkuszy na całą szerokość ekranu, żeby tekst był czytelny. */
   .skan { margin-left: -16px; margin-right: -16px; padding: 8px 2px; border-left: 0; border-right: 0; border-radius: 0; }
   .skan .skan { margin: 0; padding: 0; border: 0; }

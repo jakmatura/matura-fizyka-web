@@ -3,7 +3,7 @@ const $ = (id) => document.getElementById(id);
 const TRESC = $("tresc");
 let CKE, NOWE, DZIALY;
 // Wersja plików w adresach: bez niej przeglądarka łączyła nową stronę ze starym wyglądem z pamięci.
-const WERSJA = "1c1c8bfae139";
+const WERSJA = "4e568297a306";
 
 const wzor = (t, blok = false) => katex.renderToString(t, { displayMode: blok, throwOnError: false, output: "html" });
 const md = (t) => markdown(t, wzor);
@@ -88,6 +88,20 @@ function podepnijRozwiazanie(z) {
 const najslabszy = (suma) => Object.entries(suma).sort((a, b) => a[1][0] / a[1][1] - b[1][0] / b[1][1])[0];
 const kartaTypu = (s) => `<li><a class="karta typ" style="${kolor(s.dzial)}" href="#nowe/${s.id}">${ikona(s.id, s.dzial)}<span><strong>${html(s.temat)}</strong><small>${html(DZIALY[s.dzial])} · ${punktyTxt(s.zadania[0].punkty)}</small></span></a></li>`;
 
+const GITHUB = "https://github.com/jakmatura/matura-fizyka-web";
+// List autora: na końcu strony Start i osobno pod adresem #o-projekcie.
+const list = (naglowek) => `<section class="list"><div class="wasko">
+  <${naglowek}>Cześć, tu JAK</${naglowek}>
+  <p>Dawno się nie odzywałem, a w międzyczasie przestaliśmy być najsprytniejszymi „istotami” we wszechświecie. Co prawda póki co używamy naszych przyjaciół agentów do wypełniania świata memami i slopem oraz ogólnego straszenia ludzi, ale myślę, że najważniejsze to nie panikować.</p>
+  <p>Ponieważ spędziłem ostatnie lata gdzieś na granicy fizyki i badań nad sztuczną inteligencją, chciałem się odpłacić i uzupełnić moje youtube’owe szaleństwa o coś bardziej praktycznego.</p>
+  <p>Żyjemy w czasach wielkich zmian i to, jak uczyliśmy się do tej pory, nie musi już być najlepszym sposobem. Jaki będzie lepszy? Chyba nikt jeszcze nie wie. Na pewno nasi przyjaciele agenci potrafią świetnie uczyć, pytanie, czy my potrafimy się uczyć od nich. Mnie zajęło to kilka lat, a matura już za kilka miesięcy.</p>
+  <p>Naturalnie robię tę stronę po godzinach, gdzieś pomiędzy publikowaniem artykułów naukowych a instalowaniem komputera kwantowego w Holandii. Przy okazji testuję, jak sztuczna inteligencja może pomóc w nauce. To z jej pomocą powstały nowe zadania, animacje i kod strony. Zadania CKE pochodzą z prawdziwych arkuszy.</p>
+  <p>Liczę na feedback, więc projekt jest otwarty. Jeśli widzisz błąd, coś jest niejasne albo masz pomysł na zadanie, daj znać. AI czasem się myli, ale ja dużo bardziej, więc każda uwaga się przyda.</p>
+  <p>Pozdrawiam z Holandii,<br><strong>JAK</strong></p>
+  <div class="rzad"><a class="prz" href="${GITHUB}/issues/new" target="_blank" rel="noopener">Zgłoś błąd lub pomysł</a><a class="prz bialy" href="${GITHUB}" target="_blank" rel="noopener">Zobacz projekt na GitHubie</a></div>
+</div></section>`;
+const stronaList = () => { TRESC.innerHTML = list("h1"); };
+
 function stronaStart() {
   const lata = CKE.map((z) => z.rok);
   const sesje = new Set(CKE.map((z) => `${z.rok}-${z.sesja}`)).size;
@@ -134,7 +148,8 @@ function stronaStart() {
         <p><strong>Android:</strong> otwórz stronę w Chrome i wybierz z menu „Dodaj do ekranu głównego”.</p>
         <p>Nowe zadania i animacje działają potem także bez internetu, a z zadań CKE te, które już były otwarte.</p>
       </section>
-    </div>`;
+    </div>
+    ${list("h2")}`;
   dopasujRamki(TRESC);
   if (slaby)
     $("cwicz").addEventListener("click", () => {
@@ -438,7 +453,7 @@ function stronaPostepy() {
 }
 
 // --- uruchomienie --------------------------------------------------------
-const STRONY = { start: stronaStart, cke: stronaCke, nowe: stronaNowe, arkusz: stronaArkusz, postepy: stronaPostepy };
+const STRONY = { start: stronaStart, cke: stronaCke, nowe: stronaNowe, arkusz: stronaArkusz, postepy: stronaPostepy, "o-projekcie": stronaList };
 const MENU = [["start", "Start", "Start"], ["cke", "Zadania CKE", "CKE"], ["nowe", "Nowe zadania", "Nowe"], ["arkusz", "Arkusz próbny", "Arkusz"], ["postepy", "Postępy", "Postępy"]];
 
 function pokazStrone() {
