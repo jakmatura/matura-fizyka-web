@@ -11,8 +11,8 @@ function naLiczbe(tekst) {
 const poprawna = (odpowiedz, wartosc) => Math.abs(odpowiedz - wartosc) <= 0.02 * Math.abs(wartosc);
 
 function punktyTxt(n) {
-  if (n === 1) return "1 punkt";
-  return n >= 2 && n <= 4 ? `${n} punkty` : `${n} punktów`;
+  if (n === 1) return "1\u00a0punkt";
+  return n >= 2 && n <= 4 ? `${n}\u00a0punkty` : `${n}\u00a0punktów`;
 }
 
 const egzamin = (z) => `${{ grudzien: "grudzień", sierpien: "sierpień" }[z.sesja] || z.sesja} ${z.rok}`;
