@@ -1,0 +1,201 @@
+<!DOCTYPE html><html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>:root { color-scheme: light; --tusz: #1d2733; --szary: #5b6877; --linia: #d5dbe2; }
+* { box-sizing: border-box; }
+body { margin: 0; padding: 2px; font: 16px/1.45 system-ui, sans-serif; color: var(--tusz); background: #fff; }
+svg { display: block; width: 100%; height: auto; }
+svg text { font: 17px system-ui, sans-serif; fill: var(--tusz); }
+.scena { border: 1px solid var(--linia); border-radius: 8px; overflow: hidden; }
+.chwyt { cursor: grab; }
+.chwyt:active { cursor: grabbing; }
+.podpis { margin: 10px 0 2px; color: var(--szary); font-size: 0.9rem; }
+.suwaki { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 4px 18px; margin: 10px 0; }
+.suwaki label { display: block; }
+.suwaki b { float: right; font-variant-numeric: tabular-nums; }
+.suwaki input { width: 100%; height: 30px; accent-color: #334155; }
+.wartosci { margin: 8px 0; padding: 0; list-style: none; font-variant-numeric: tabular-nums; }
+.wartosci li { padding: 4px 0; }
+.wartosci b { white-space: nowrap; }
+button { font: inherit; margin-top: 10px; padding: 7px 14px; margin-right: 6px; border: 1px solid #334155; border-radius: 6px; background: #fff; color: var(--tusz); cursor: pointer; }
+button:focus-visible, input:focus-visible { outline: 3px solid #60a5fa; outline-offset: 2px; }
+.sem { font-size: 1.35em; line-height: 1; }
+</style></head><body><div id="animacja"></div><script>// Narzędzia wspólne dla animacji.
+const G = 9.81;
+
+function liczba(x, miejsca = 2) {
+  return x.toFixed(miejsca).replace(".", ",").replace("-", "−");
+}
+
+function ogranicz(x, od, do_) {
+  return Math.min(do_, Math.max(od, x));
+}
+
+// Strzałka SVG od (x, y) o składowych (dx, dy); za krótka nie jest rysowana.
+function strzalka(element, x, y, dx, dy) {
+  const d = Math.hypot(dx, dy);
+  if (d < 3) return element.setAttribute("d", "");
+  const [ux, uy] = [dx / d, dy / d];
+  const grot = Math.min(12, d);
+  const [bx, by] = [x + dx - ux * grot, y + dy - uy * grot];
+  element.setAttribute(
+    "d",
+    `M${x} ${y}L${bx} ${by}M${bx - uy * 5} ${by + ux * 5}L${x + dx} ${y + dy}L${bx + uy * 5} ${by - ux * 5}Z`
+  );
+}
+
+// Chwytanie obiektu myszą lub palcem; ``ruch`` dostaje współrzędne w układzie rysunku.
+function chwytanie(svg, obiekt, ruch, koniec = () => {}) {
+  let trzyma = false;
+  const punkt = (z) => new DOMPoint(z.clientX, z.clientY).matrixTransform(svg.getScreenCTM().inverse());
+  // Samo touch-action nie działa na grupach SVG: przeglądarka przerywała chwyt i przewijała stronę.
+  obiekt.addEventListener("touchstart", (z) => z.preventDefault(), { passive: false });
+  obiekt.addEventListener("pointerdown", (z) => {
+    trzyma = true;
+    obiekt.setPointerCapture(z.pointerId);
+    z.preventDefault();
+    ruch(punkt(z));
+  });
+  obiekt.addEventListener("pointermove", (z) => trzyma && ruch(punkt(z)));
+  const pusc = () => {
+    if (trzyma) koniec();
+    trzyma = false;
+  };
+  obiekt.addEventListener("pointerup", pusc);
+  obiekt.addEventListener("pointercancel", pusc);
+}
+
+// Pętla animacji; ``klatka`` dostaje czas od poprzedniej klatki w sekundach.
+function petla(klatka) {
+  let poprzednio = null;
+  const krok = (teraz) => {
+    klatka(poprzednio === null ? 0 : Math.min(0.05, (teraz - poprzednio) / 1000));
+    poprzednio = teraz;
+    requestAnimationFrame(krok);
+  };
+  requestAnimationFrame(krok);
+}
+
+function suwak(id, opis, od, do_, krok) {
+  return `<label>${opis} <b id="w${id}"></b><input type="range" id="${id}" min="${od}" max="${do_}" step="${krok}"></label>`;
+}
+
+function legenda(x, y, pozycje) {
+  return `<g transform="translate(${x} ${y})">${pozycje
+    .map(([kolor, opis], i) => `<path d="M0 ${24 * i}h22" stroke="${kolor}" stroke-width="5"/><text x="30" y="${24 * i + 6}">${opis}</text>`)
+    .join("")}</g>`;
+}
+
+// Suwaki oraz przyciski „Zatrzymaj” i „Dane z zadania”; zwraca obiekt z polem ``stoi``.
+function sterowanie(element, nazwy, ustaw, wroc) {
+  const $ = (id) => element.querySelector("#" + id);
+  const stan = { stoi: false };
+  for (const nazwa of nazwy) $(nazwa).addEventListener("input", (z) => ustaw(nazwa, +z.target.value));
+  $("stop").addEventListener("click", () => {
+    stan.stoi = !stan.stoi;
+    $("stop").textContent = stan.stoi ? "Wznów" : "Zatrzymaj";
+  });
+  $("powrot").addEventListener("click", wroc);
+  return stan;
+}
+
+const PRZYCISKI = '<button id="stop">Zatrzymaj</button><button id="powrot">Dane z zadania</button>';
+
+// Stacja na orbicie kołowej. Wysokość w km, reszta w SI.
+const GM = 6.67e-11 * 5.97e24;
+const RZ = 6370;
+const fizyka = {
+  grawitacja: (h) => GM / ((RZ + h) * 1e3) ** 2,
+  okres: (h) => 2 * Math.PI * Math.sqrt(((RZ + h) * 1e3) ** 3 / GM),
+  predkosc: (h) => Math.sqrt(GM / ((RZ + h) * 1e3)),
+};
+
+const ANIMACJA = {
+  fizyka,
+  start(element, dane) {
+    const [SX, SY, SKALA, SEKUNDA] = [196, 186, 172 / (RZ + 10000), 600]; // SEKUNDA animacji = 10 minut
+    const ZAKRES = { h: [200, 10000] };
+    const R = RZ * SKALA;
+    const g0 = fizyka.grawitacja(0);
+    element.innerHTML = `
+      <div class="scena"><svg id="scena" viewBox="0 0 640 372" role="img" aria-label="Stacja kosmiczna na orbicie wokół Ziemi">
+        <rect width="640" height="372" fill="#0f1b2d"/>
+        <circle cx="${SX}" cy="${SY}" r="${R}" fill="#2f6fb0"/><path d="M${SX - 40} ${SY - 34}q26 -16 44 4q-6 22 -28 24q-20 -6 -16 -28zM${SX + 6} ${SY + 8}q30 -8 34 14q-14 26 -30 16z" fill="#5f9e63"/>
+        <circle id="orbita" cx="${SX}" cy="${SY}" fill="none" stroke="#93a4ba" stroke-width="1.5" stroke-dasharray="4 5"/>
+        <g stroke-width="4"><path id="ciag" stroke="#fb923c" fill="#fb923c"/><path id="pred" stroke="#7dd3fc" fill="#7dd3fc"/></g>
+        <g id="raczka" class="chwyt"><circle r="28" fill="transparent"/><path d="M-15 0H15" stroke="#e2e8f0" stroke-width="4"/><rect x="-6" y="-6" width="12" height="12" rx="2" fill="#fff"/><path d="M-16 -7v14M16 -7v14" stroke="#60a5fa" stroke-width="6"/></g>
+        <g style="--t:#fff"><path d="M400 34h22" stroke="#7dd3fc" stroke-width="5"/><text x="430" y="40" style="fill:#fff">prędkość</text><path d="M400 60h22" stroke="#fb923c" stroke-width="5"/><text x="430" y="66" style="fill:#fff">przyspieszenie <tspan font-style="italic">g</tspan></text></g>
+        <text x="400" y="112" style="fill:#fff">wnętrze stacji</text>
+        <rect x="400" y="124" width="222" height="200" rx="14" fill="#e8eef5" stroke="#94a3b8" stroke-width="5"/><path d="M412 312H610" stroke="#475569" stroke-width="6"/>
+        <g id="astronauta"><circle cy="-32" r="13" fill="#fff" stroke="#334155" stroke-width="3"/><path d="M0 -18V14M0 -10L-20 4M0 -10L20 -2M0 14L-12 36M0 14L13 34" stroke="#334155" stroke-width="7" stroke-linecap="round" fill="none"/></g>
+        <g stroke-width="5"><path id="gA" stroke="#c2410c" fill="#c2410c"/><path id="gS" stroke="#c2410c" fill="#c2410c"/></g>
+        <text x="574" y="148" text-anchor="middle">stacja</text>
+      </svg></div>
+      <p class="podpis">Przeciągaj stację bliżej Ziemi lub dalej od niej. Jedna sekunda to 10 minut. Odległości są w prawdziwej skali.</p>
+      <div class="suwaki">${suwak("h", "Wysokość <i>h</i>", 200, 10000, 5)}</div>
+      <svg viewBox="0 0 640 108" role="img" aria-label="Porównanie przyspieszenia grawitacyjnego na Ziemi i na stacji">
+        <text y="16">Na powierzchni Ziemi: ${liczba(g0)} m/s²</text><rect y="23" height="20" rx="3" width="${g0 * 60}" fill="#2f6fb0"/>
+        <text id="opisG" y="70"></text><rect id="pasG" y="77" height="20" rx="3" fill="#c2410c"/></svg>
+      <ul class="wartosci">
+        <li><i>g<sub>s</sub></i> = <i>GM</i>/(<i>R<sub>Z</sub></i> + <i>h</i>)<sup>2</sup> = <b id="gs"></b></li>
+        <li><i>T</i> = 2π√((<i>R<sub>Z</sub></i> + <i>h</i>)<sup>3</sup>/<i>GM</i>) = <b id="T"></b>, prędkość <b id="v"></b></li>
+        <li>Astronauta i stacja mają to samo przyspieszenie, więc siła podłogi: <b>0 N</b></li>
+      </ul>
+      ${PRZYCISKI}`;
+    const $ = (id) => element.querySelector("#" + id);
+    let h, kat = -0.6, czas = 0, trzymana = false;
+
+    function ustaw(_, wartosc) {
+      h = ogranicz(wartosc, ...ZAKRES.h);
+      opisz();
+    }
+    function wroc() {
+      h = dane.h;
+      opisz();
+    }
+    function opisz() {
+      const gs = fizyka.grawitacja(h);
+      $("h").value = h;
+      $("wh").textContent = liczba(h, 0) + " km";
+      $("gs").textContent = liczba(gs) + " m/s²";
+      $("T").textContent = liczba(fizyka.okres(h) / 60, 1) + " min";
+      $("v").textContent = liczba(fizyka.predkosc(h) / 1000) + " km/s";
+      $("opisG").textContent = `Na stacji: ${liczba(gs)} m/s², czyli ${liczba((100 * gs) / g0, 0)}%`;
+      $("pasG").setAttribute("width", gs * 60);
+      $("orbita").setAttribute("r", (RZ + h) * SKALA);
+    }
+    function rysuj() {
+      const r = (RZ + h) * SKALA;
+      const [cx, cy] = [Math.cos(kat), Math.sin(kat)];
+      const [x, y] = [SX + r * cx, SY + r * cy];
+      $("raczka").setAttribute("transform", `translate(${x} ${y})`);
+      const gs = fizyka.grawitacja(h);
+      strzalka($("ciag"), x, y, -gs * 6.5 * cx, -gs * 6.5 * cy);
+      const v = (fizyka.predkosc(h) / 1000) * 8;
+      strzalka($("pred"), x, y, -v * cy, v * cx);
+      const [ax, ay] = [476 + 10 * Math.sin(czas * 0.5), 222 + 12 * Math.sin(czas * 0.8)];
+      $("astronauta").setAttribute("transform", `translate(${ax} ${ay}) rotate(${12 * Math.sin(czas * 0.4)})`);
+      strzalka($("gA"), ax, ay, 0, gs * 6.5);
+      strzalka($("gS"), 574, 160, 0, gs * 6.5);
+    }
+
+    chwytanie(
+      $("scena"),
+      $("raczka"),
+      (p) => {
+        trzymana = true;
+        kat = Math.atan2(p.y - SY, p.x - SX);
+        ustaw("h", Math.hypot(p.x - SX, p.y - SY) / SKALA - RZ);
+      },
+      () => (trzymana = false)
+    );
+    const stan = sterowanie(element, ["h"], ustaw, wroc);
+    wroc();
+    petla((dt) => {
+      if (!stan.stoi) {
+        czas += dt;
+        if (!trzymana) kat += ((2 * Math.PI) / fizyka.okres(h)) * SEKUNDA * dt;
+      }
+      rysuj();
+    });
+  },
+};
+
+ANIMACJA.start(document.getElementById("animacja"), JSON.parse(decodeURIComponent(location.hash.slice(1))));</script></body></html>
