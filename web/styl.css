@@ -98,6 +98,17 @@ main > .list:first-child { margin-top: 112px; }
 .list h1, .list h2 { font-size: clamp(1.75rem, 5vw, 2.3rem); color: var(--zolty); }
 .list p { margin: 16px 0 0; color: #e9e8ee; font-size: 1.04rem; line-height: 1.7; }
 .list .rzad { margin-top: 26px; }
+.list p a { color: var(--zolty); }
+.narzedzia { padding-top: 116px; }
+.narzedzia h2 { scroll-margin-top: 26px; }
+.narzedzia p { margin: 14px 0 0; }
+.narzedzia h3 { margin-top: 34px; }
+.narzedzia dl { margin: 22px 0 0; padding: 4px 20px; }
+.narzedzia dl div { display: grid; grid-template-columns: 220px 1fr; gap: 4px 24px; padding: 16px 0; }
+.narzedzia dl div + div { border-top: 2px solid var(--linia); }
+.narzedzia dt { font-weight: 600; }
+.narzedzia dt small { display: block; font-size: 0.88rem; font-weight: 400; color: var(--szary); }
+.narzedzia dd { margin: 0; }
 
 /* Filtry i mapa zadań CKE */
 .dzialy { display: flex; gap: 9px; margin: 18px -20px 0; padding: 3px 20px 12px; overflow-x: auto; scrollbar-width: thin; }
@@ -215,6 +226,8 @@ footer p { max-width: 62em; }
   .pokaz::before { width: 128px; left: auto; right: 26px; margin: 0; }
   .jak { width: 84px; }
   .list .wasko::before { left: 16px; }
+  .narzedzia dl { padding: 2px 16px; }
+  .narzedzia dl div { grid-template-columns: 1fr; }
   /* Wycinki z arkuszy na całą szerokość ekranu, żeby tekst był czytelny. */
   .skan { margin-left: -16px; margin-right: -16px; padding: 8px 2px; border-left: 0; border-right: 0; border-radius: 0; }
   .skan .skan { margin: 0; padding: 0; border: 0; }
