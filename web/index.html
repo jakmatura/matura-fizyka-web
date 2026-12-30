@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="description" content="Bezpłatna nauka do matury rozszerzonej z fizyki: zadania CKE, nowe zadania z animacjami i arkusz próbny.">
+<meta name="theme-color" content="#ffffff">
+<title>JakMaTura: matura z fizyki</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="ikona-192.png">
+<link rel="apple-touch-icon" href="ikona-192.png">
+<link rel="preload" href="vendor/lexend/lexend-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="vendor/katex/katex.min.css">
+<link rel="stylesheet" href="styl.css?v=WERSJA_PLIKOW">
+</head>
+<body>
+<header class="gora"><div class="szeroko">
+  <a class="marka" href="#start"><img src="logo.jpg" alt="" width="44" height="44"><span>JakMaTura</span></a>
+  <nav class="menu" aria-label="Strony"></nav>
+  <a class="youtube" href="https://www.youtube.com/@jakmatura-fizyka207" target="_blank" rel="noopener"><svg viewBox="0 0 28 20" width="28" height="20" aria-hidden="true"><rect width="28" height="20" rx="5.500" fill="#f03"/><path d="M11.200 5.700V14.300L18.600 10Z" fill="#fff"/></svg><span>Filmy</span></a>
+</div></header>
+<main id="tresc" tabindex="-1"><p class="szeroko">Wczytywanie zadań…</p></main>
+<footer><div class="szeroko">
+  <p>Zadania egzaminacyjne i zasady oceniania: Centralna Komisja Egzaminacyjna, <a href="https://cke.gov.pl">cke.gov.pl</a>. Strona jest bezpłatna i nieoficjalna, niezwiązana z CKE. Nowe zadania i ich punktacja nie pochodzą od CKE.</p>
+  <p>Filmy z fizyki: <a href="https://www.youtube.com/@jakmatura-fizyka207" target="_blank" rel="noopener">kanał JakMaTura na YouTube</a></p>
+  <p>Projekt niekomercyjny, tworzony po godzinach z pomocą AI: <a href="#o-projekcie">kilka słów od autora</a>, <a href="https://github.com/jakmatura/matura-fizyka-web" target="_blank" rel="noopener">projekt na GitHubie</a></p>
+</div></footer>
+<nav class="dolne" aria-label="Strony"></nav>
+<script>
+// Gdy skrypt nie dotrze (słaby zasięg), strona raz odświeża się sama, a potem prosi o to ucznia.
+function brakPliku() {
+  if (window.niepelna) return;
+  window.niepelna = true;
+  let bylo = "1";
+  try { bylo = sessionStorage.getItem("matura-ponowienie"); sessionStorage.setItem("matura-ponowienie", "1"); } catch {}
+  if (!bylo) return setTimeout(() => location.reload(), 1500);
+  document.getElementById("tresc").innerHTML = '<div class="szeroko"><p>Nie udało się wczytać całej strony. Sprawdź połączenie z internetem.</p><button class="prz" onclick="location.reload()">Spróbuj ponownie</button></div>';
+}
+</script>
+<script src="vendor/katex/katex.min.js" onerror="brakPliku()"></script>
+<script src="logika.js?v=WERSJA_PLIKOW" onerror="brakPliku()"></script>
+<script src="ikony.js?v=WERSJA_PLIKOW" onerror="brakPliku()"></script>
+<script src="aplikacja.js?v=WERSJA_PLIKOW" onerror="brakPliku()"></script>
+</body>
+</html>

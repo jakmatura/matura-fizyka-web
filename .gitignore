@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+.venv/
+.DS_Store
+data/wygenerowane.json
+data/arkusze/
+data/postepy.json
+.pytest_cache/
+data/arkusz_probny.json
+dist/
