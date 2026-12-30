@@ -3,7 +3,7 @@ const $ = (id) => document.getElementById(id);
 const TRESC = $("tresc");
 let CKE, NOWE, DZIALY;
 // Wersja plików w adresach: bez niej przeglądarka łączyła nową stronę ze starym wyglądem z pamięci.
-const WERSJA = "4e568297a306";
+const WERSJA = "886776d93662";
 
 const wzor = (t, blok = false) => katex.renderToString(t, { displayMode: blok, throwOnError: false, output: "html" });
 const md = (t) => markdown(t, wzor);
@@ -95,12 +95,29 @@ const list = (naglowek) => `<section class="list"><div class="wasko">
   <p>Dawno się nie odzywałem, a w międzyczasie przestaliśmy być najsprytniejszymi „istotami” we wszechświecie. Co prawda póki co używamy naszych przyjaciół agentów do wypełniania świata memami i slopem oraz ogólnego straszenia ludzi, ale myślę, że najważniejsze to nie panikować.</p>
   <p>Ponieważ spędziłem ostatnie lata gdzieś na granicy fizyki i badań nad sztuczną inteligencją, chciałem się odpłacić i uzupełnić moje youtube’owe szaleństwa o coś bardziej praktycznego.</p>
   <p>Żyjemy w czasach wielkich zmian i to, jak uczyliśmy się do tej pory, nie musi już być najlepszym sposobem. Jaki będzie lepszy? Chyba nikt jeszcze nie wie. Na pewno nasi przyjaciele agenci potrafią świetnie uczyć, pytanie, czy my potrafimy się uczyć od nich. Mnie zajęło to kilka lat, a matura już za kilka miesięcy.</p>
-  <p>Naturalnie robię tę stronę po godzinach, gdzieś pomiędzy publikowaniem artykułów naukowych a instalowaniem komputera kwantowego w Holandii. Przy okazji testuję, jak sztuczna inteligencja może pomóc w nauce. To z jej pomocą powstały nowe zadania, animacje i kod strony. Zadania CKE pochodzą z prawdziwych arkuszy.</p>
+  <p>Naturalnie robię tę stronę po godzinach, gdzieś pomiędzy publikowaniem artykułów naukowych a instalowaniem komputera kwantowego w Holandii. Przy okazji testuję, jak sztuczna inteligencja może pomóc w nauce. To z jej pomocą powstały nowe zadania, animacje i kod strony (<a href="#o-projekcie/narzedzia">zobacz, które narzędzia co zrobiły</a>). Zadania CKE pochodzą z prawdziwych arkuszy.</p>
   <p>Liczę na feedback, więc projekt jest otwarty. Jeśli widzisz błąd, coś jest niejasne albo masz pomysł na zadanie, daj znać. AI czasem się myli, ale ja dużo bardziej, więc każda uwaga się przyda.</p>
   <p>Pozdrawiam z Holandii,<br><strong>JAK</strong></p>
   <div class="rzad"><a class="prz" href="${GITHUB}/issues/new" target="_blank" rel="noopener">Zgłoś błąd lub pomysł</a><a class="prz bialy" href="${GITHUB}" target="_blank" rel="noopener">Zobacz projekt na GitHubie</a></div>
 </div></section>`;
-const stronaList = () => { TRESC.innerHTML = list("h1"); };
+// Jawna lista narzędzi AI: co które zrobiło. Ta sama lista jest w README.
+const odnosnik = (adres, tekst) => `<a href="${adres}" target="_blank" rel="noopener">${tekst}</a>`;
+const NARZEDZIA = [
+  ["Claude Opus 5.6", `w programie ${odnosnik("https://claude.com/product/claude-code", "Claude Code")}`, "Prawie wszystko: program wycinający zadania z arkuszy CKE, nowe zadania, wszystkie animacje, wygląd i kod strony oraz większość testów i tekstów."],
+  ["DeepSeek V4.1 Flash", `w programie ${odnosnik("https://cline.bot", "Cline")}`, "Pierwsza wersja generatora i trzech typów zadań: rzutu ukośnego, spadku i obwodu prądu. Później przerobił je Claude Opus."],
+  ["mai-code-2-flash", `w programie ${odnosnik("https://github.com/features/copilot", "GitHub Copilot")}`, "Baza zadań, czyli wczytywanie, sprawdzanie i filtrowanie."],
+  ["delegAItor", "moje własne narzędzie", "Dzieli projekt na małe kawałki i rozdaje je tańszym modelom. Tak powstały pierwsze części. Pracę rozdzielał wtedy Claude Haiku 5.5."],
+  [odnosnik("https://mobbin.com", "Mobbin"), "biblioteka ekranów z prawdziwych aplikacji", "Inspiracje do wyglądu strony."],
+];
+const narzedzia = () => `<section class="narzedzia"><div class="wasko">
+  <h2 id="narzedzia">Kto tu co zrobił</h2>
+  <p>Pomysł, decyzje i uwagi są moje. Kod, nowe zadania i animacje napisały modele AI. Oto one i pozostałe narzędzia:</p>
+  <dl class="karta">${NARZEDZIA.map(([nazwa, gdzie, rola]) => `<div><dt>${nazwa}<small>${gdzie}</small></dt><dd>${rola}</dd></div>`).join("")}</dl>
+  <h3>Czy można temu ufać?</h3>
+  <p>Zadania CKE, zasady oceniania i podział na działy pochodzą od CKE. AI napisało tylko program, który wycina je z oficjalnych arkuszy.</p>
+  <p>Nowe zadania nie powstają na żywo. To gotowe szablony, w których losują się tylko liczby, a testy porównują wyniki z obliczeniem inną metodą albo z wartościami z tablic. Błąd i tak może się trafić, więc jeśli coś się nie zgadza, ${odnosnik(`${GITHUB}/issues/new`, "daj znać")}.</p>
+</div></section>`;
+const stronaList = () => { TRESC.innerHTML = list("h1") + narzedzia(); };
 
 function stronaStart() {
   const lata = CKE.map((z) => z.rok);
@@ -488,6 +505,7 @@ function pokazStrone() {
     if (poprzedni !== null) miejsca[poprzedni] = window.scrollY;
     pokazStrone();
     window.scrollTo(0, poprzedni !== null && poprzedni.startsWith(`${teraz}/`) ? miejsca[teraz] || 0 : 0);
+    if (teraz === "#o-projekcie/narzedzia") $("narzedzia").scrollIntoView();
     poprzedni = location.hash || "#start";
   };
   window.addEventListener("hashchange", zmiana);
