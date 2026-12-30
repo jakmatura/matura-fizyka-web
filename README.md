@@ -6,6 +6,8 @@ Bezpłatna strona do nauki do matury rozszerzonej z fizyki: https://jakmatura.gi
 - nowe zadania ze sprawdzaniem wyniku i rozwiązaniem krok po kroku,
 - zadania z życia z interaktywnymi animacjami.
 
+Filmy z fizyki: [kanał JakMaTura na YouTube](https://www.youtube.com/@jakmatura-fizyka207).
+
 Zadania egzaminacyjne i zasady oceniania pochodzą od Centralnej Komisji Egzaminacyjnej (https://cke.gov.pl). Strona jest nieoficjalna i niezwiązana z CKE.
 
 Wzory wyświetla biblioteka KaTeX (licencja MIT, `vendor/katex/LICENSE`).

@@ -1,6 +1,6 @@
 {
-  "name": "Matura z fizyki",
-  "short_name": "Fizyka",
+  "name": "JakMaTura: matura z fizyki",
+  "short_name": "JakMaTura",
   "lang": "pl",
   "start_url": "./",
   "display": "standalone",
