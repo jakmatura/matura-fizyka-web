@@ -221,7 +221,7 @@ Pomysł, decyzje i uwagi są autora. Kod, nowe zadania i animacje napisały mode
 | Claude Opus 5.6 w programie [Claude Code](https://claude.com/product/claude-code) | prawie wszystko: program wycinający zadania z arkuszy CKE, nowe zadania, wszystkie animacje, wygląd i kod strony, aplikację lokalną oraz większość testów i tekstów |
 | DeepSeek V4.1 Flash w programie [Cline](https://cline.bot) | pierwszą wersję generatora i trzech szablonów: `rzut_ukosny`, `spadek_energia`, `obwod_prad`; później przerobił je Claude Opus |
 | mai-code-2-flash w programie [GitHub Copilot](https://github.com/features/copilot) | bazę zadań (`src/matura/baza.py`), jej polecenia i testy |
-| delegAItor, własne narzędzie autora | podział projektu na małe zadania dla tańszych modeli; użyty na początku, pracę rozdzielał wtedy Claude Haiku 5.5 |
+| [delegAItor](https://github.com/jakmatura/delegAItor), własne narzędzie autora, tu w lżejszej wersji | podział projektu na małe zadania dla tańszych modeli; użyty na początku, pracę rozdzielał wtedy Claude Haiku 5.5 |
 | [Mobbin](https://mobbin.com), biblioteka ekranów z prawdziwych aplikacji | inspiracje do wyglądu strony |
 
 Strona i aplikacja nie łączą się z żadnym modelem AI. Jak sprawdzane są wyniki, opisuje [Skąd wiadomo, że wyniki są poprawne](#skąd-wiadomo-że-wyniki-są-poprawne).
