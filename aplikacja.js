@@ -3,7 +3,7 @@ const $ = (id) => document.getElementById(id);
 const TRESC = $("tresc");
 let CKE, NOWE, DZIALY;
 // Wersja plików w adresach: bez niej przeglądarka łączyła nową stronę ze starym wyglądem z pamięci.
-const WERSJA = "85b404264235";
+const WERSJA = "78551d9a2bbe";
 
 const wzor = (t, blok = false) => katex.renderToString(t, { displayMode: blok, throwOnError: false, output: "html" });
 const md = (t) => markdown(t, wzor);
@@ -41,14 +41,14 @@ const przyciskiPunktow = (z, wybrane, zablokowane) =>
   Array.from({ length: z.punkty + 1 }, (_, i) => `<button data-punkty="${i}" aria-pressed="${wybrane === i}"${zablokowane ? " disabled" : ""}>${i}</button>`).join("");
 
 function rozwiazanie(z) {
-  if (z.obrazy_rozwiazania) return `<div class="karta skan">${obrazy(z.obrazy_rozwiazania, `Rozwiązanie i zasady oceniania: ${z.temat}`)}</div>`;
+  const animacja = z.animacja
+    ? `<div class="karta animacja"><h3>Zobacz, dlaczego tak jest</h3><p>Zmieniaj dane i patrz, co się dzieje.${z.obrazy_rozwiazania ? " Animacja jest dodatkiem do rozwiązania i nie pochodzi od CKE." : ""}</p><iframe title="Animacja: ${html(z.temat)}" src="${adresAnimacji(z.animacja)}"></iframe></div>`
+    : "";
+  if (z.obrazy_rozwiazania) return `<div class="karta skan">${obrazy(z.obrazy_rozwiazania, `Rozwiązanie i zasady oceniania: ${z.temat}`)}</div>${animacja}`;
   const kroki = z.rozwiazanie
     .map((k) => `<div class="krok"><h3>${html(k.krok)}</h3><div class="wzor">${wzor(k.wzor, true)}</div>${k.uzasadnienie ? md(k.uzasadnienie) : ""}</div>`)
     .join("");
   const zamkniete = (z.wybory || []).map((w) => `; ${html(w.nazwa)} ${w.pytania.map((p, i) => p.opcje[w.poprawne[i]][0]).join("")}`).join("");
-  const animacja = z.animacja
-    ? `<div class="karta animacja"><h3>Zobacz, dlaczego tak jest</h3><p>Zmieniaj dane i patrz, co się dzieje.</p><iframe title="Animacja: ${html(z.temat)}" src="${adresAnimacji(z.animacja)}"></iframe></div>`
-    : "";
   const zasady = z.zasady ? `<div class="karta zasady"><h3 style="margin-top:12px">Zasady oceniania</h3>${z.zasady.map(md).join("")}</div>` : "";
   return `<div class="kroki">${kroki}</div><div class="wynik">Odpowiedź: ${md(z.odpowiedz)}${zamkniete}</div>${animacja}${zasady}`;
 }
@@ -393,6 +393,7 @@ function stronaArkusz() {
     });
     return;
   }
+  dopasujRamki($("arkusz"));
   const podlicz = () => {
     const suma = Object.values(stan.punkty).reduce((a, b) => a + b, 0);
     const brak = stan.zadania.length - Object.keys(stan.punkty).length;
