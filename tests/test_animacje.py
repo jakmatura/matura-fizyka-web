@@ -264,3 +264,74 @@ def test_odcinek_na_wykresie_pv_zgodny_z_kluczem_cke():
     assert (e["W"], e["dU"], e["Q"]) == pytest.approx((525, 1575, 2100))
     assert js("gaz-odcinek", "[[[10, 2], [25, 5]], [[5, 5], [30, 2]], [[25, 6], [30, 1]]].map(([a, b]) => fizyka.temperatura(a, b))") == [
         "rośnie", "najpierw rośnie, potem maleje", "maleje"]
+
+
+@wymaga_node
+@pytest.mark.parametrize("rP,rA,masa", [(120, 1820, 970**3 / 256), (8.5, 18.9, 1), (0.81, 4.81, 1), (5, 5, 1)])
+def test_ruch_po_elipsie(rP, rA, masa):
+    """Rysowany ruch spełnia prawo grawitacji, prawa Keplera i zachowanie energii, a fazę można odczytać z położenia."""
+    w = js("orbita-elipsa", f"""(() => {{
+        const [o, GM, d] = [orbita({rP}, {rA}, {masa}), 4 * Math.PI ** 2 * {masa}, 1e-4];
+        return [...Array(50).keys()].map((i) => {{
+            const f = i / 50, [a, p, b] = [f - d, f, f + d].map((x) => o.stan(x));
+            const rozn = (n) => (b[n] - a[n]) / (2 * d * o.T);
+            return {{ v: [rozn("x") / p.vx, rozn("y") / p.vy], a: [rozn("vx"), rozn("vy")], g: [-GM * p.x / p.r ** 3, -GM * p.y / p.r ** 3],
+                L: p.x * p.vy - p.y * p.vx, E: p.v ** 2 / 2 - GM / p.r, r: [p.r, Math.hypot(p.x, p.y)], faza: o.faza(p.x, p.y), f }};
+        }});
+    }})()""")
+    skala = max(abs(g) for k in w for g in k["g"])
+    for k in w:
+        assert all(x == pytest.approx(1, rel=1e-3) for x in k["v"] if x is not None and abs(x) > 0.5)
+        assert k["a"] == pytest.approx(k["g"], abs=2e-3 * skala)
+        assert k["L"] == pytest.approx(w[0]["L"], rel=1e-9) and k["E"] == pytest.approx(w[0]["E"], rel=1e-9)
+        assert k["r"][0] == pytest.approx(k["r"][1], rel=1e-9) and (k["faza"] - k["f"] + 0.5) % 1 == pytest.approx(0.5, abs=1e-9)
+    assert w[0]["r"][0] == pytest.approx(rP) and w[25]["r"][0] == pytest.approx(rA)
+
+
+@wymaga_node
+def test_orbity_eliptyczne_zgodne_z_kluczami_cke():
+    """S2 (maj 2023), satelita E (czerwiec 2024), Chiron (maj 2025) i planetoida R (maj 2026)."""
+    d = {k: CKE[k]["dane"] for k in CKE if CKE[k]["nazwa"] == "orbita-elipsa"}
+    s2, e, c, r = (d[k] for k in ("2023-maj-5-3", "2024-czerwiec-4-3", "2025-maj-5-3", "2026-maj-5-4"))
+    rA = r["PA"] - r["rP"]
+    w = js("orbita-elipsa", f"""{{
+        S2: [fizyka.ilorazPredkosci({s2['rP']}, {s2['rA']}), fizyka.masa({s2['rP']}, {s2['rA']}, {s2['T']})],
+        C: [fizyka.okres({c['rP']}, {c['rA']}), fizyka.wspolnyPunkt({c['rP']}, {c['rA']}), fizyka.ilorazPredkosci({c['rP']}, {c['rA']})],
+        R: [fizyka.okres({r['rP']}, {rA}), fizyka.predkosc({r['rP']}, {rA}, {r['rP']}), fizyka.predkosc({r['rP']}, {rA}, {rA}), fizyka.predkoscA(43.29, {r['rP']}, {rA}), fizyka.ilorazPrzyspieszen({r['rP']}, {rA})],
+        E: [...Array(101).keys()].map((i) => fizyka.satelita({e['rP']}, {e['rA']}, orbita({e['rP']}, {e['rA']}).stan(i / 100).r)),
+        lata: [lata(50.7), lata(22), lata(4.71), lata(12.2)] }}""")
+    assert w["S2"][0] == pytest.approx(15.2, abs=0.05) and round(w["S2"][1] / 1e6, 1) == 3.6
+    assert round(w["C"][0]) == 51 and w["C"][1] is False and w["C"][2] == pytest.approx(18.9 / 8.5)
+    assert round(w["R"][0], 1) == 4.7 and w["R"][1] == pytest.approx(43.29, abs=0.01)
+    assert round(w["R"][2], 1) == round(w["R"][3], 1) == 7.3 and w["R"][4] == pytest.approx((4.81 / 0.81) ** 2)
+    # PPP: najmniejsza energia potencjalna i największe przyspieszenie w P (faza 0), najmniejsza kinetyczna w A (faza 0,5).
+    ep, ek, a = ([x[n] for x in w["E"]] for n in ("Ep", "Ek", "a"))
+    assert ep.index(min(ep)) in (0, 100) and a.index(max(a)) in (0, 100) and ek.index(min(ek)) == 50
+    assert w["lata"] == ["51 lat", "22 lata", "4,7 roku", "12 lat"]
+
+
+@wymaga_node
+def test_orbity_kolowe_zgodne_z_kluczami_cke():
+    """Księżyce Jowisza (czerwiec 2023), satelity C i D (czerwiec 2024), S_A i S_B (grudzień 2024), wzór z maja 2023, 5.4."""
+    k, m, c, g = (CKE[i]["dane"] for i in ("2023-czerwiec-8-1", "2023-czerwiec-8-3", "2024-czerwiec-4-2", "2024-grudzien-4-3"))
+    promienie, iloraz, masa, ksiezyce, vD, TC, TB, F, W, zmiany = js("orbita-kolowa", f"""[
+        ["TI", "TE", "TG", "TK"].map((n) => fizyka.promien({json.dumps(k)}[n])), fizyka.ilorazPromieni({k['TG']}, {k['TI']}),
+        fizyka.masa({m['rE'] * 1e5}, {m['TE']}), WIDOKI.masa.wykres.inne.map(([, r, T]) => fizyka.masa(r * 1e5, T)),
+        fizyka.ilorazPredkosci({CKE['2024-czerwiec-4-1']['dane']['rD']}, 1), fizyka.ilorazOkresow({c['rC']}, {c['rD']}),
+        fizyka.ilorazOkresow({g['rB']}, {g['rA']}), fizyka.ilorazSil({g['rA']}, {g['rB']}), fizyka.praca({g['rA']}, {g['rB']}),
+        ["Ek", "Ep"].map((n) => {g['rA']} * (fizyka.energia({g['rB']})[n] - fizyka.energia({g['rA']})[n]))]""")
+    assert promienie == sorted(promienie) and round(iloraz, 1) == 2.5  # r_I < r_E < r_G < r_K
+    assert round(masa / 1e27, 2) == 1.90 and all(x == pytest.approx(masa, rel=0.01) for x in ksiezyce)
+    assert vD == pytest.approx(1 / 3) and round(TC, 2) == 0.30 and c["rC"] / c["rD"] == pytest.approx(0.45)
+    assert TB == pytest.approx(27**0.5) and F == pytest.approx(9) and W == pytest.approx(1 / 3) and sum(zmiany) == pytest.approx(W)
+    d = CKE["2023-maj-5-4"]["dane"]
+    assert js("orbita-dwa-centra", f"fizyka.ilorazMas({d['a1']}, fizyka.okres({d['a1']}, {d['M1']}), {d['a2']}, fizyka.okres({d['a2']}, {d['M2']}))") == pytest.approx(d["M1"] / d["M2"])
+
+
+@wymaga_node
+def test_ziemia_i_ksiezyc_zgodne_z_kluczem_cke():
+    """Maj 2024, zadanie 5: |ZS|/|SK| = 1/81,28, a punkt równowagi leży 346 000 km od środka Ziemi."""
+    d = CKE["2024-maj-5-2"]["dane"]
+    (zs, sk), x, (fz, fk) = js("orbita-ziemia-ksiezyc", f"(x => [fizyka.odSrodkaMasy({d['d']}, {d['k']}), x, fizyka.sily(x, {d['d']}, {d['k']})])(fizyka.punktRownowagi({d['d']}, {d['k']}))")
+    assert zs / sk == pytest.approx(1 / 81.28) and zs + sk == pytest.approx(384.4)
+    assert round(x) == 346 and fz == pytest.approx(fk)

@@ -16,6 +16,11 @@ _CYKL = {
     "2024-grudzien-5": {"stany": ["1", "2", "3", "4"], "pn": 2, "pw": 3, "V2": 3},
 }
 
+# Orbity eliptyczne: odległości w au, okres w latach.
+_S2 = {"cialo": "S2", "rP": 120, "rA": 1820, "T": 16}
+_CHIRON = {"cialo": "Chiron", "rP": 8.5, "rA": 18.9}
+_R = {"cialo": "R", "rP": 0.81, "PA": 5.62}
+
 # Animacje do zadań CKE: dane przepisane ręcznie z arkusza, wyniki sprawdzane w testach z zasadami oceniania.
 # Tam, gdzie arkusz nie podaje centymetrów, odległości są w jednostkach f i pochodzą z pomiaru rysunku:
 # czerwiec 2023, 7.1 (położenie strzałki w kluczu), czerwiec 2024, 7.3 (linie l i l′ są 71 i 129 pikseli nad osią),
@@ -53,11 +58,39 @@ CKE = {
     "2026-maj-6-1": {"nazwa": "gaz-odcinek", "dane": {"widok": "kwadrat", "A": [10, 2], "B": [25, 5]}},
     "2026-maj-6-2": {"nazwa": "gaz-odcinek", "dane": {"widok": "iloraz", "A": [10, 2], "B": [25, 5]}},
     "2026-maj-6-3": {"nazwa": "gaz-odcinek", "dane": {"widok": "cieplo", "A": [10, 2], "B": [25, 5]}},
+    # Orbity: czerwiec 2024, 4.3 (satelita E) ma odległości odczytane z rysunku, w promieniach Ziemi. Maj 2024, 5.1: wahania
+    # odległości Ziemia–Księżyc z tablic. Maj 2023, 5.4: liczby przykładowe, bo zadanie jest na symbolach.
+    "2023-maj-5-1": {"nazwa": "orbita-elipsa", "dane": {**_S2, "widok": "wektor", "litera": "a"}},
+    "2023-maj-5-2": {"nazwa": "orbita-elipsa", "dane": {**_S2, "widok": "predkosci"}},
+    "2023-maj-5-3": {"nazwa": "orbita-elipsa", "dane": {**_S2, "widok": "masa"}},
+    "2023-maj-5-4": {"nazwa": "orbita-dwa-centra", "dane": {"M1": 4, "a1": 2, "M2": 1, "a2": 1}},
+    "2023-czerwiec-8-1": {"nazwa": "orbita-kolowa", "dane": {"widok": "ksiezyce", "TI": 1, "TE": 2, "TG": 4, "TK": 28 / 3}},
+    "2023-czerwiec-8-2": {"nazwa": "orbita-kolowa", "dane": {"widok": "promienie", "TI": 1, "TG": 4}},
+    "2023-czerwiec-8-3": {"nazwa": "orbita-kolowa", "dane": {"widok": "masa", "rE": 6.711, "TE": 3.551}},
+    "2024-maj-5-1": {"nazwa": "orbita-ziemia-ksiezyc", "dane": {"widok": "srodek", "k": 81.28, "e": 5.5}},
+    "2024-maj-5-2": {"nazwa": "orbita-ziemia-ksiezyc", "dane": {"widok": "zero", "k": 81.28, "d": 384.4}},
+    "2024-czerwiec-4-1": {"nazwa": "orbita-kolowa", "dane": {"widok": "predkosc", "rD": 9, "M": 1}},
+    "2024-czerwiec-4-2": {"nazwa": "orbita-kolowa", "dane": {"widok": "okresy", "rC": 4.05, "rD": 9}},
+    "2024-czerwiec-4-3": {"nazwa": "orbita-elipsa", "dane": {"widok": "energia", "cialo": "E", "rP": 4, "rA": 10}},
+    "2024-grudzien-4-1": {"nazwa": "orbita-kolowa", "dane": {"widok": "ocena", "rA": 3, "rB": 9, "m": 1}},
+    "2024-grudzien-4-2": {"nazwa": "orbita-kolowa", "dane": {"widok": "sila", "rA": 3, "rB": 9, "m": 1}},
+    "2024-grudzien-4-3": {"nazwa": "orbita-kolowa", "dane": {"widok": "praca", "rA": 3, "rB": 9}},
+    "2025-maj-5-1": {"nazwa": "orbita-elipsa", "dane": {**_CHIRON, "widok": "porownanie"}},
+    "2025-maj-5-2": {"nazwa": "orbita-elipsa", "dane": {**_CHIRON, "widok": "predkosci"}},
+    "2025-maj-5-3": {"nazwa": "orbita-elipsa", "dane": {**_CHIRON, "widok": "okres"}},
+    "2026-maj-5-1": {"nazwa": "orbita-elipsa", "dane": {**_R, "widok": "wektor", "litera": "F"}},
+    "2026-maj-5-2": {"nazwa": "orbita-elipsa", "dane": {**_R, "widok": "okres"}},
+    "2026-maj-5-3": {"nazwa": "orbita-elipsa", "dane": {**_R, "widok": "przyspieszenia"}},
+    "2026-maj-5-4": {"nazwa": "orbita-elipsa", "dane": {**_R, "widok": "predkosci"}},
 }
 
 
+# Pliki wspólne dla grupy animacji; grupę wskazuje początek nazwy.
+_GRUPY = {"gaz": ["wspolne-wykres", "wspolne-gaz"], "orbita": ["wspolne-wykres", "wspolne-orbita"]}
+
+
 def skrypt(nazwa):
-    czesci = ["wspolne", *(["wspolne-gaz"] if nazwa.startswith("gaz-") else []), nazwa]
+    czesci = ["wspolne", *_GRUPY.get(nazwa.split("-")[0], []), nazwa]
     return "\n".join((KATALOG / f"{n}.js").read_text(encoding="utf-8") for n in czesci)
 
 
