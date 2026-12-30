@@ -20,3 +20,9 @@ button { font: inherit; margin-top: 10px; padding: 7px 14px; margin-right: 6px; 
 button[aria-pressed="true"] { background: #e4eafc; border-color: #2f5fe0; }
 button:focus-visible, input:focus-visible { outline: 3px solid #60a5fa; outline-offset: 2px; }
 .sem { font-size: 1.35em; line-height: 1; }
+.gaz text { font-size: 19px; paint-order: stroke; stroke: #fff; stroke-width: 5px; stroke-linejoin: round; }
+.slupki { margin: 10px 0; }
+.slupki > div { display: grid; grid-template-columns: 6.8em 1fr 5.6em; gap: 10px; align-items: center; padding: 3px 0; }
+.slupki > div > i { display: flex; height: 16px; border-radius: 4px; background: #eef1f5; overflow: hidden; }
+.slupki u { flex: none; }
+.slupki > div > b { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }

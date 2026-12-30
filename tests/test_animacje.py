@@ -196,3 +196,71 @@ def test_miejsce_soczewki_zgodne_z_kluczem_cke():
     y, p, y_rozprasza, p_rozprasza = js("soczewka", f"[fizyka.obraz(1, {b['x']}), fizyka.powiekszenie(1, {b['x']}), fizyka.obraz(-1, {b['x']}), fizyka.powiekszenie(-1, {b['x']})]")
     assert b["x"] == pytest.approx(9 / 6) and y > 0 and p == pytest.approx(b["p"])  # 7.1: PPF
     assert y_rozprasza < 0 and p_rozprasza < 1
+
+
+def cykl(tid):
+    d = CKE[tid]["dane"]
+    return js("gaz-cykl", f"fizyka.cykl({d['pn']}, {d['pw']}, {d['V2']})")
+
+
+@wymaga_node
+def test_ogrzewanie_gazu_zgodne_z_kluczem_cke():
+    """Maj 2023, zadanie 6: przyrost temperatury jest większy w stałej objętości, a praca w drugiej przemianie to 40 J."""
+    a, b = CKE["2023-maj-6-2"]["dane"], CKE["2023-maj-6-3"]["dane"]
+    assert (a["n"], a["cv"], a["Q"]) == (b["n"], b["cv"], b["Q"]) == (1, 1.5, 100)
+    dT1, dT2, praca = js("gaz-ogrzewanie", f"[fizyka.przyrost({a['Q']}, 1, 1.5, false), fizyka.przyrost({a['Q']}, 1, 1.5, true), fizyka.praca({b['Q']}, 1.5)]")
+    assert dT1 == pytest.approx(100 / (1.5 * 8.31)) and dT2 == pytest.approx(100 / (2.5 * 8.31)) and dT1 > dT2
+    assert praca == pytest.approx(40) == pytest.approx(8.31 * dT2)
+
+
+@wymaga_node
+def test_powietrze_w_cylindrze_zgodne_z_kluczem_cke():
+    """Czerwiec 2023, zadanie 6: iloczyny pV, rozrzut poniżej 5%, spadek temperatury i gęstość 3,93 kg/m³."""
+    a, b, c = (CKE[f"2023-czerwiec-6-{i}"]["dane"] for i in (1, 2, 3))
+    pV, bez_atmosfery = js("gaz-tlok", f"[{a['pat']}, 0].map(pat => fizyka.iloczyny(pat, {a['dp']}, {a['V']}))")
+    assert pV == [67200, 66000, 64800, 66600, 66400]
+    r, r0 = js("gaz-tlok", f"[{pV}, {bez_atmosfery}].map(fizyka.rozrzut)")
+    assert r == pytest.approx(2400 / 64800) and r < 0.05 < r0
+    assert js("gaz-tlok", f"fizyka.gestosc({c['p']}, {c['t']} + 273)") == pytest.approx(3.93, abs=0.005)
+    assert c["p"] == a["pat"] + a["dp"][4] == a["pat"] + b["dp"] and c["V"] == a["V"][4]
+    # Zawór: bez wymiany ciepła T/T0 = (pat/p)^(2/7); szybki wypływ jest blisko tej granicy, a powolny daleko.
+    adiabata = 295 * (1020 / 3320) ** (2 / 7)
+    nagly, szybki, powolny = js("gaz-tlok", """[[0.02, 1e9], [%s, 4], [5, 4]].map(([tau, scianki]) => {
+        const r = fizyka.rozprezanie(%s, tau, { scianki }); return { min: Math.min(...r.map((q) => q.T)), koniec: r[r.length - 1] }; })""" % (b["tau"], b["dp"]))
+    assert nagly["min"] == pytest.approx(adiabata, rel=0.001) and nagly["koniec"]["W"] == pytest.approx(2.5 * 8.31 * (295 - adiabata), rel=0.01)
+    assert adiabata < szybki["min"] < 225 < 265 < powolny["min"] < 295
+
+
+@wymaga_node
+def test_prostokatne_cykle_zgodne_z_kluczami_cke():
+    maj, czerwiec, grudzien = cykl("2024-maj-8-1"), cykl("2024-czerwiec-6-1"), cykl("2024-grudzien-5-3")
+    assert maj["oddane"] == pytest.approx(9.5) and maj["pobrane"] == pytest.approx(11.5)  # 8.1: B
+    assert -maj["dU"][3] == pytest.approx(3)  # 8.2: |ΔU41| = 3 p1V1
+    T, W, dU = czerwiec["T"], czerwiec["W"], czerwiec["dU"]
+    assert T[1] - T[0] < T[2] - T[1] and abs(W[1]) > abs(W[3]) and abs(dU[0]) < abs(dU[2])  # 6.1: <, >, <
+    assert cykl("2024-czerwiec-6-2")["sprawnosc"] == pytest.approx(0.2)
+    for x in (1.2, 2.45, 3.5, 6):  # 6.3: wzór z zadania
+        assert js("gaz-cykl", f"[fizyka.cykl(1, {x}, 2).sprawnosc, fizyka.sprawnoscZeWzoru({x})]") == pytest.approx([(2 * x - 2) / (8 * x - 3)] * 2)
+    assert grudzien["W"][1] == pytest.approx(-1.5 * grudzien["W"][3]) and grudzien["Q"][2] == pytest.approx(-3 * grudzien["Q"][0])  # 5.1: PP
+    assert grudzien["T"][1] / grudzien["T"][3] == pytest.approx(0.5) and grudzien["sprawnosc"] == pytest.approx(0.12, abs=0.005)
+
+
+@wymaga_node
+def test_cykl_z_wykresu_pt_zgodny_z_kluczem_cke():
+    """Maj 2025, zadanie 6: V_B = V1, V_C = 3 V1, V_X = 1,5 V1, |Q_odd| = 5 nRT1."""
+    d = CKE["2025-maj-6-2"]["dane"]
+    k, x = d["k"], d["pX"]
+    assert js("gaz-cykl-pt", f"[[{k}, {k}], [{k}, 1], [{k}, {x}]].map(([T, p]) => fizyka.objetosc(T, p))") == pytest.approx([1, 3, 1.5])
+    ab, bc, ca = js("gaz-cykl-pt", f"fizyka.etapy({k})")
+    assert ab["dU"] > 0 > ca["Q"] and bc["W"] == pytest.approx(bc["Q"]) and ca["Q"] == pytest.approx(-5)  # 6.1: PFP
+
+
+@wymaga_node
+def test_odcinek_na_wykresie_pv_zgodny_z_kluczem_cke():
+    """Maj 2026, zadanie 6: T proporcjonalna do V², T_B/T_A = 6,25, Q_AB = 2100 J."""
+    d = CKE["2026-maj-6-3"]["dane"]
+    e, proporcjonalne = js("gaz-odcinek", f"[fizyka.przemiana({d['A']}, {d['B']}), fizyka.proporcjonalne({d['A']}, {d['B']})]")
+    assert proporcjonalne and (d["B"][0] / d["A"][0]) ** 2 == e["iloraz"] == pytest.approx(6.25)
+    assert (e["W"], e["dU"], e["Q"]) == pytest.approx((525, 1575, 2100))
+    assert js("gaz-odcinek", "[[[10, 2], [25, 5]], [[5, 5], [30, 2]], [[25, 6], [30, 1]]].map(([a, b]) => fizyka.temperatura(a, b))") == [
+        "rośnie", "najpierw rośnie, potem maleje", "maleje"]

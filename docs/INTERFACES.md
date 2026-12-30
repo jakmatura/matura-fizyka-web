@@ -28,7 +28,7 @@ Plik to lista obiektów, sprawdzana przez `baza.waliduj`.
 | `baza.py` | walidacja, odczyt, zapis, filtrowanie |
 | `arkusze.py` | pobieranie PDF i wycinanie zadań; błąd, jeśli punkty w arkuszu i w zasadach oceniania się różnią |
 | `szablony/` | nowe typy zadań, rejestrowane dekoratorem `@szablon` |
-| `animacje/` | interaktywne animacje do rozwiązań (JavaScript bez bibliotek) |
+| `animacje/` | interaktywne animacje do rozwiązań (JavaScript bez bibliotek); do plików `gaz-*.js` dołączany jest `wspolne-gaz.js` |
 | `generator.py` | losowanie zadań, czytanie i sprawdzanie odpowiedzi (tolerancja 2%) |
 | `arkusz_probny.py` | arkusz na dokładnie 60 punktów z całych zadań |
 | `postepy.py` | historia wyników |
