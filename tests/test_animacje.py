@@ -6,7 +6,8 @@ import subprocess
 
 import pytest
 
-from matura.animacje import KATALOG, skrypt, strona
+from matura.animacje import CKE, KATALOG, skrypt, strona
+from matura.baza import wczytaj
 from matura.generator import SZABLONY, generuj
 
 # Wyrażenie JS liczące wyniki zadania z danych startowych ``d``.
@@ -114,3 +115,32 @@ def test_ruch_balonow(q1, q2):
         return [...s.kat, fizyka.katRownowagi({q1}, {q2}, 3, 1)];
     }})()""")
     assert (-lewy, prawy) == pytest.approx((rownowaga, rownowaga), rel=1e-3)
+
+
+def test_animacje_cke_maja_zadanie_i_plik():
+    zadania = {z["id"] for z in wczytaj(KATALOG.parents[2] / "data" / "zadania.json")}
+    assert set(CKE) <= zadania and all((KATALOG / f"{a['nazwa']}.js").exists() for a in CKE.values())
+
+
+@wymaga_node
+def test_soczewka_zgodna_z_kluczem_cke():
+    """Czerwiec 2024, zadanie 7: wyniki z zasad oceniania."""
+    a, b = CKE["2024-czerwiec-7-2"]["dane"], CKE["2024-czerwiec-7-3"]["dane"]
+    y1, y2, p1, p2, x3, p3 = js("soczewka", f"""[
+        fizyka.obraz({a["f"]}, 8), fizyka.obraz({a["f"]}, 12), fizyka.powiekszenie({a["f"]}, 8), fizyka.powiekszenie({a["f"]}, 12),
+        fizyka.polozenie({b["f"]}, {b["p"]}), fizyka.powiekszenie({b["f"]}, {b["x"]})]""")
+    assert y1 == pytest.approx(-40) and p1 == pytest.approx(p2) == pytest.approx(5)  # |y1| = 40 cm, równe wysokości
+    assert y1 < 0 < y2  # 7.1: przy 8 cm obraz pozorny, rzeczywisty jest po drugiej stronie, czyli odwrócony
+    # 7.3: linie l i l′ są 71 i 129 pikseli nad osią, a OP na rysunku w kluczu 90/199 ogniskowej od soczewki.
+    assert b["p"] == pytest.approx(129 / 71, rel=0.01) and p3 == pytest.approx(b["p"], rel=0.01)
+    assert x3 == pytest.approx(b["x"], abs=0.005) and b["x"] == pytest.approx(90 / 199, abs=0.01)
+
+
+@wymaga_node
+@pytest.mark.parametrize("f, x", [(10, 8), (10, 12), (7, 25), (1, 0.45), (12.5, 3)])
+def test_obraz_w_soczewce_z_przeciecia_promieni(f, x):
+    """Równanie soczewki daje ten sam punkt co przecięcie promienia przez ognisko z promieniem przez środek."""
+    y, p = js("soczewka", f"[fizyka.obraz({f}, {x}), fizyka.powiekszenie({f}, {x})]")
+    # Za soczewką: 1 - s/f (promień równoległy) i -s/x (promień przez środek), wysokość strzałki = 1.
+    s = 1 / (1 / f - 1 / x)
+    assert y == pytest.approx(s) and p == pytest.approx(abs(1 - s / f)) and 1 - s / f == pytest.approx(-s / x)

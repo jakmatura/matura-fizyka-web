@@ -18,7 +18,7 @@ Plik to lista obiektów, sprawdzana przez `baza.waliduj`.
 | `wybory` | opcjonalne, pytania zamknięte: `[{nazwa, pytania: [{tekst, opcje}], poprawne}]`; `poprawne` to indeksy opcji |
 | `zasady` | opcjonalne: zasady oceniania podpunktów, lista tekstów Markdown |
 | `rysunek` | opcjonalne: plik w `src/matura/szablony/rysunki/`; w `tresc` jego miejsce wskazuje `[rysunek]` |
-| `animacja` | opcjonalne: `{nazwa, dane}`; plik `src/matura/animacje/<nazwa>.js` i jego dane startowe |
+| `animacja` | opcjonalne: `{nazwa, dane}`; plik `src/matura/animacje/<nazwa>.js` i jego dane startowe. Dla zadań CKE pole nie jest zapisane w `zadania.json`, tylko w `animacje.CKE` (kluczem jest `id`) |
 | `szablon`, `parametry` | nowe zadania: z czego powstały; te same parametry dają to samo zadanie |
 
 ## Moduły (`src/matura/`)

@@ -9,6 +9,15 @@ from pathlib import Path
 
 KATALOG = Path(__file__).parent
 
+# Animacje do zadań CKE: dane przepisane ręcznie z arkusza, wyniki sprawdzane w testach z zasadami oceniania.
+# W 7.1 ogniskowa nie jest podana, bo to wynik 7.2. W 7.3 odległości są w jednostkach f, a wysokości linii l i l′
+# (71 i 129 pikseli nad osią) zmierzono na rysunku.
+CKE = {
+    "2024-czerwiec-7-1": {"nazwa": "soczewka", "dane": {"widok": "rodzaj", "f": 10, "x": 8, "x1": 8, "x2": 12}},
+    "2024-czerwiec-7-2": {"nazwa": "soczewka", "dane": {"widok": "ogniskowa", "f": 10, "x": 8, "x1": 8, "x2": 12}},
+    "2024-czerwiec-7-3": {"nazwa": "soczewka", "dane": {"widok": "konstrukcja", "f": 1, "x": 0.45, "p": 1.82}},
+}
+
 
 def skrypt(nazwa):
     return "\n".join((KATALOG / f"{n}.js").read_text(encoding="utf-8") for n in ("wspolne", nazwa))

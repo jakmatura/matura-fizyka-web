@@ -50,9 +50,16 @@ def pokaz_obrazy(sciezki):
         st.image(str(DANE / "obrazy" / s), width="stretch")
 
 
+def pokaz_animacje(a, dopisek=""):
+    st.markdown(f"**Zobacz, dlaczego tak jest.** Zmieniaj dane i patrz, co się dzieje.{dopisek}")
+    st.iframe(animacje.strona(a["nazwa"], a["dane"]))
+
+
 def pokaz_rozwiazanie(z):
     if z.get("obrazy_rozwiazania"):
         pokaz_obrazy(z["obrazy_rozwiazania"])
+        if z["id"] in animacje.CKE:
+            pokaz_animacje(animacje.CKE[z["id"]], " Animacja jest dodatkiem do rozwiązania i nie pochodzi od CKE.")
         return
     for i, k in enumerate(z["rozwiazanie"], 1):
         numer = "" if z.get("zasady") else f"{i}. "  # zadania z podpunktami mają numery w tytułach kroków
@@ -66,8 +73,7 @@ def pokaz_rozwiazanie(z):
     ]
     st.success("Odpowiedź: " + "; ".join([z["odpowiedz"], *zamkniete]))
     if z.get("animacja"):
-        st.markdown("**Zobacz, dlaczego tak jest.** Zmieniaj dane i patrz, co się dzieje.")
-        st.iframe(animacje.strona(z["animacja"]["nazwa"], z["animacja"]["dane"]))
+        pokaz_animacje(z["animacja"])
     if z.get("zasady"):
         st.markdown("**Zasady oceniania**")
         for zasada in z["zasady"]:

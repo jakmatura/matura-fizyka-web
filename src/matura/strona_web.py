@@ -26,6 +26,7 @@ def dane(warianty=WARIANTY):
         {
             **{k: z[k] for k in ("id", "dzial", "temat", "punkty", "tresc", "obrazy", "obrazy_rozwiazania", "wymagania")},
             **{k: z["zrodlo"][k] for k in ("rok", "sesja", "numer")},
+            **({"animacja": animacje.CKE[z["id"]]} if z["id"] in animacje.CKE else {}),
         }
         for z in sorted(wczytaj(KORZEN / "data" / "zadania.json"), key=kolejnosc)
     ]

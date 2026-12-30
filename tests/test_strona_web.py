@@ -7,6 +7,7 @@ import subprocess
 
 import pytest
 
+from matura.animacje import CKE
 from matura.arkusz_probny import PUNKTY_ARKUSZA
 from matura.baza import wczytaj
 from matura.generator import na_liczbe, poprawna
@@ -32,7 +33,8 @@ def test_strona_jest_kompletna(strona):
     assert len(d["cke"]) == len(wczytaj(KORZEN / "data" / "zadania.json"))
     for z in d["cke"]:
         assert all((strona / "obrazy" / o).exists() for o in z["obrazy"] + z["obrazy_rozwiazania"])
-    for z in (z for s in d["nowe"] for z in s["zadania"]):
+    assert {z["id"] for z in d["cke"] if "animacja" in z} == set(CKE)
+    for z in [*d["cke"], *(z for s in d["nowe"] for z in s["zadania"])]:
         assert "animacja" not in z or (strona / "animacje" / f"{z['animacja']['nazwa']}.html").exists()
         assert "rysunek" not in z or (strona / "rysunki" / z["rysunek"]).exists()
     pliki = json.loads(re.search(r"const PODSTAWA = (\[.*?\]);", (strona / "sw.js").read_text(encoding="utf-8")).group(1))

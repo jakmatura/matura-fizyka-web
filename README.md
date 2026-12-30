@@ -71,7 +71,7 @@ Każdy typ nowego zadania ma na stronie 30 przygotowanych wariantów. Wyniki zap
 
 | Strona | Do czego służy |
 | --- | --- |
-| **Zadania CKE** | 183 zadania i podpunkty z 7 egzaminów. Można je filtrować według działu, egzaminu, treści i wyniku („Nierozwiązane”, „Do poprawy”). Pod zadaniem jest oficjalne rozwiązanie z zasadami oceniania, a przy niektórych także przycisk „Ćwicz podobne z nowymi danymi”. |
+| **Zadania CKE** | 183 zadania i podpunkty z 7 egzaminów. Można je filtrować według działu, egzaminu, treści i wyniku („Nierozwiązane”, „Do poprawy”). Pod zadaniem jest oficjalne rozwiązanie z zasadami oceniania, a przy niektórych także przycisk „Ćwicz podobne z nowymi danymi”. Zadanie 7 z czerwca 2024 (soczewka) ma też interaktywną animację. |
 | **Nowe zadania** | 27 typów zadań z losowanymi danymi. Wpisujesz wynik, aplikacja go sprawdza i pokazuje rozwiązanie krok po kroku. Zadanie można zapisać na później. |
 | **Nowe zadania → Zadania z życia** | Zadania w stylu maturalnym o sytuacjach z codzienności: huśtawka, skrzynia na pochylni, lampka ze ściemniaczem, telefon na desce rozdzielczej, rzut do kosza, butelka z lodówki, stacja kosmiczna, naelektryzowane balony, dynamo rowerowe, lampa w basenie, dioda świecąca, promieniotwórczy banan. W rozwiązaniu jest animacja, w której zmieniasz dane i od razu widzisz skutek. |
 | **Arkusz próbny** | Całe zadania CKE z różnych działów, razem dokładnie 60 punktów, z limitem 180 minut. Arkusz i wpisane punkty nie znikają po zamknięciu przeglądarki. |
@@ -129,6 +129,8 @@ Test nie przejdzie, jeśli nowy szablon nie ma takiego sprawdzenia.
 ### Zadania z życia i animacje
 
 Powstają tak samo jak pozostałe, ale mają podpunkty, pytanie zamknięte, zasady oceniania i animację. Animacja startuje z danych z zadania. Test sprawdza, czy jej obliczenia dają te same wyniki co rozwiązanie. Kod jest w `src/matura/szablony/zycie.py` i `src/matura/animacje/`.
+
+Animację może mieć także zadanie CKE. Jej dane są przepisane ręcznie z arkusza (słownik `CKE` w `src/matura/animacje/__init__.py`), a test porównuje wyniki z zasadami oceniania. Strona zaznacza, że animacja nie pochodzi od CKE.
 
 ### Ograniczenia
 
