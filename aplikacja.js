@@ -3,7 +3,7 @@ const $ = (id) => document.getElementById(id);
 const TRESC = $("tresc");
 let CKE, NOWE, DZIALY;
 // Wersja plików w adresach: bez niej przeglądarka łączyła nową stronę ze starym wyglądem z pamięci.
-const WERSJA = "886776d93662";
+const WERSJA = "85b404264235";
 
 const wzor = (t, blok = false) => katex.renderToString(t, { displayMode: blok, throwOnError: false, output: "html" });
 const md = (t) => markdown(t, wzor);
@@ -106,7 +106,7 @@ const NARZEDZIA = [
   ["Claude Opus 5.6", `w programie ${odnosnik("https://claude.com/product/claude-code", "Claude Code")}`, "Prawie wszystko: program wycinający zadania z arkuszy CKE, nowe zadania, wszystkie animacje, wygląd i kod strony oraz większość testów i tekstów."],
   ["DeepSeek V4.1 Flash", `w programie ${odnosnik("https://cline.bot", "Cline")}`, "Pierwsza wersja generatora i trzech typów zadań: rzutu ukośnego, spadku i obwodu prądu. Później przerobił je Claude Opus."],
   ["mai-code-2-flash", `w programie ${odnosnik("https://github.com/features/copilot", "GitHub Copilot")}`, "Baza zadań, czyli wczytywanie, sprawdzanie i filtrowanie."],
-  ["delegAItor", "moje własne narzędzie", "Dzieli projekt na małe kawałki i rozdaje je tańszym modelom. Tak powstały pierwsze części. Pracę rozdzielał wtedy Claude Haiku 5.5."],
+  [odnosnik("https://github.com/jakmatura/delegAItor", "delegAItor"), "moje własne narzędzie, tu w lżejszej wersji", "Dzieli projekt na małe kawałki i rozdaje je tańszym modelom. Tak powstały pierwsze części. Pracę rozdzielał wtedy Claude Haiku 5.5."],
   [odnosnik("https://mobbin.com", "Mobbin"), "biblioteka ekranów z prawdziwych aplikacji", "Inspiracje do wyglądu strony."],
 ];
 const narzedzia = () => `<section class="narzedzia"><div class="wasko">
