@@ -3,7 +3,7 @@ const $ = (id) => document.getElementById(id);
 const TRESC = $("tresc");
 let CKE, NOWE, DZIALY;
 // Wersja plików w adresach: bez niej przeglądarka łączyła nową stronę ze starym wyglądem z pamięci.
-const WERSJA = "78551d9a2bbe";
+const WERSJA = "3ffd7847263f";
 
 const wzor = (t, blok = false) => katex.renderToString(t, { displayMode: blok, throwOnError: false, output: "html" });
 const md = (t) => markdown(t, wzor);

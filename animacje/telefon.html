@@ -3,6 +3,8 @@
 body { margin: 0; padding: 2px; font: 16px/1.45 system-ui, sans-serif; color: var(--tusz); background: #fff; }
 svg { display: block; width: 100%; height: auto; }
 svg text { font: 17px system-ui, sans-serif; fill: var(--tusz); }
+.optyka text, .duzy text { font-size: 19px; }
+.optyka text { paint-order: stroke; stroke: #eef5fa; stroke-width: 5px; stroke-linejoin: round; }
 .scena { border: 1px solid var(--linia); border-radius: 8px; overflow: hidden; }
 .chwyt { cursor: grab; }
 .chwyt:active { cursor: grabbing; }
@@ -15,6 +17,7 @@ svg text { font: 17px system-ui, sans-serif; fill: var(--tusz); }
 .wartosci li { padding: 4px 0; }
 .wartosci b { white-space: nowrap; }
 button { font: inherit; margin-top: 10px; padding: 7px 14px; margin-right: 6px; border: 1px solid #334155; border-radius: 6px; background: #fff; color: var(--tusz); cursor: pointer; }
+button[aria-pressed="true"] { background: #e4eafc; border-color: #2f5fe0; }
 button:focus-visible, input:focus-visible { outline: 3px solid #60a5fa; outline-offset: 2px; }
 .sem { font-size: 1.35em; line-height: 1; }
 /* Wygląd animacji w wersji webowej; dołączany do stylu z src/matura/animacje/. */

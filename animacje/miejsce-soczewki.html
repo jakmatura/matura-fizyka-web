@@ -1,0 +1,236 @@
+<!DOCTYPE html><html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>:root { color-scheme: light; --tusz: #1d2733; --szary: #5b6877; --linia: #d5dbe2; }
+* { box-sizing: border-box; }
+body { margin: 0; padding: 2px; font: 16px/1.45 system-ui, sans-serif; color: var(--tusz); background: #fff; }
+svg { display: block; width: 100%; height: auto; }
+svg text { font: 17px system-ui, sans-serif; fill: var(--tusz); }
+.optyka text, .duzy text { font-size: 19px; }
+.optyka text { paint-order: stroke; stroke: #eef5fa; stroke-width: 5px; stroke-linejoin: round; }
+.scena { border: 1px solid var(--linia); border-radius: 8px; overflow: hidden; }
+.chwyt { cursor: grab; }
+.chwyt:active { cursor: grabbing; }
+.podpis { margin: 10px 0 2px; color: var(--szary); font-size: 0.9rem; }
+.suwaki { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 4px 18px; margin: 10px 0; }
+.suwaki label { display: block; }
+.suwaki b { float: right; font-variant-numeric: tabular-nums; }
+.suwaki input { width: 100%; height: 30px; margin: 0; accent-color: #334155; }
+.wartosci { margin: 8px 0; padding: 0; list-style: none; font-variant-numeric: tabular-nums; }
+.wartosci li { padding: 4px 0; }
+.wartosci b { white-space: nowrap; }
+button { font: inherit; margin-top: 10px; padding: 7px 14px; margin-right: 6px; border: 1px solid #334155; border-radius: 6px; background: #fff; color: var(--tusz); cursor: pointer; }
+button[aria-pressed="true"] { background: #e4eafc; border-color: #2f5fe0; }
+button:focus-visible, input:focus-visible { outline: 3px solid #60a5fa; outline-offset: 2px; }
+.sem { font-size: 1.35em; line-height: 1; }
+/* Wygląd animacji w wersji webowej; dołączany do stylu z src/matura/animacje/. */
+@font-face { font-family: Lexend; font-weight: 100 900; font-display: swap; src: url(../vendor/lexend/lexend-latin-wght-normal.woff2) format("woff2"); unicode-range: U+0000-00FF, U+2000-206F, U+2212; }
+@font-face { font-family: Lexend; font-weight: 100 900; font-display: swap; src: url(../vendor/lexend/lexend-latin-ext-wght-normal.woff2) format("woff2"); unicode-range: U+0100-02BA, U+1E00-1E9F; }
+:root { --tusz: #24222a; --szary: #5f5d69; --linia: #e3e3ea; }
+body { font-family: Lexend, system-ui, sans-serif; font-size: 15px; padding: 0 0 6px; }
+svg text { font-family: Lexend, system-ui, sans-serif; font-size: 16px; }
+.scena { border: 0; border-radius: 10px; }
+.podpis { margin-top: 12px; }
+.suwaki { gap: 6px 22px; margin: 14px 0; }
+.suwaki input { accent-color: #2f5fe0; }
+.wartosci { padding: 8px 14px; border-radius: 12px; background: #f6f6fa; }
+button { min-height: 44px; padding: 8px 18px; margin-right: 10px; font-weight: 600; border: 2px solid #e3e3ea; border-bottom-width: 4px; border-radius: 12px; }
+/* Skrócony widok na stronie startowej: sama scena i pierwszy wynik. */
+.skrot #animacja > :not(.scena):not(.wartosci), .skrot .wartosci li:nth-child(n + 2) { display: none; }
+.skrot .wartosci { margin-bottom: 0; font-size: 1.12rem; }
+</style></head><body><div id="animacja"></div><script>document.body.classList.toggle("skrot", /[?&]skrot/.test(location.search));</script><script>// Narzędzia wspólne dla animacji.
+const G = 9.81;
+
+function liczba(x, miejsca = 2) {
+  return x.toFixed(miejsca).replace(".", ",").replace("-", "−");
+}
+
+function ogranicz(x, od, do_) {
+  return Math.min(do_, Math.max(od, x));
+}
+
+// Strzałka SVG od (x, y) o składowych (dx, dy); za krótka nie jest rysowana.
+function strzalka(element, x, y, dx, dy) {
+  const d = Math.hypot(dx, dy);
+  if (d < 3) return element.setAttribute("d", "");
+  const [ux, uy] = [dx / d, dy / d];
+  const grot = Math.min(12, d);
+  const [bx, by] = [x + dx - ux * grot, y + dy - uy * grot];
+  element.setAttribute(
+    "d",
+    `M${x} ${y}L${bx} ${by}M${bx - uy * 5} ${by + ux * 5}L${x + dx} ${y + dy}L${bx + uy * 5} ${by - ux * 5}Z`
+  );
+}
+
+// Chwytanie obiektu myszą lub palcem; ``ruch`` dostaje współrzędne w układzie rysunku.
+function chwytanie(svg, obiekt, ruch, koniec = () => {}) {
+  let trzyma = false;
+  const punkt = (z) => new DOMPoint(z.clientX, z.clientY).matrixTransform(svg.getScreenCTM().inverse());
+  // Samo touch-action nie działa na grupach SVG: przeglądarka przerywała chwyt i przewijała stronę.
+  obiekt.addEventListener("touchstart", (z) => z.preventDefault(), { passive: false });
+  obiekt.addEventListener("pointerdown", (z) => {
+    trzyma = true;
+    obiekt.setPointerCapture(z.pointerId);
+    z.preventDefault();
+    ruch(punkt(z));
+  });
+  obiekt.addEventListener("pointermove", (z) => trzyma && ruch(punkt(z)));
+  const pusc = () => {
+    if (trzyma) koniec();
+    trzyma = false;
+  };
+  obiekt.addEventListener("pointerup", pusc);
+  obiekt.addEventListener("pointercancel", pusc);
+}
+
+// Pętla animacji; ``klatka`` dostaje czas od poprzedniej klatki w sekundach.
+function petla(klatka) {
+  let poprzednio = null;
+  const krok = (teraz) => {
+    klatka(poprzednio === null ? 0 : Math.min(0.05, (teraz - poprzednio) / 1000));
+    poprzednio = teraz;
+    requestAnimationFrame(krok);
+  };
+  requestAnimationFrame(krok);
+}
+
+function suwak(id, opis, od, do_, krok) {
+  return `<label>${opis} <b id="w${id}"></b><input type="range" id="${id}" min="${od}" max="${do_}" step="${krok}"></label>`;
+}
+
+function legenda(x, y, pozycje) {
+  return `<g transform="translate(${x} ${y})">${pozycje
+    .map(([kolor, opis], i) => `<path d="M0 ${24 * i}h22" stroke="${kolor}" stroke-width="5"/><text x="30" y="${24 * i + 6}">${opis}</text>`)
+    .join("")}</g>`;
+}
+
+// Suwaki oraz przyciski „Zatrzymaj” i „Dane z zadania”; zwraca obiekt z polem ``stoi``.
+function sterowanie(element, nazwy, ustaw, wroc) {
+  const $ = (id) => element.querySelector("#" + id);
+  const stan = { stoi: false };
+  for (const nazwa of nazwy) $(nazwa).addEventListener("input", (z) => ustaw(nazwa, +z.target.value));
+  $("stop").addEventListener("click", () => {
+    stan.stoi = !stan.stoi;
+    $("stop").textContent = stan.stoi ? "Wznów" : "Zatrzymaj";
+  });
+  $("powrot").addEventListener("click", wroc);
+  return stan;
+}
+
+const PRZYCISKI = '<button id="stop">Zatrzymaj</button><button id="powrot">Dane z zadania</button>';
+
+// Szukanie położenia soczewki i jej ognisk, gdy znane są przedmiot AB i jego obraz A′B′ (odległości w cm, 1 kratka = 1 cm).
+const fizyka = {
+  // Wysokość promienia z B nad osią w odległości s za soczewką: przez środek soczewki i równoległego do osi.
+  przezSrodek: (h, x, s) => (-h * s) / x,
+  rownolegly: (h, f, s) => h * (1 - s / f),
+  // Położenie obrazu z równania soczewki.
+  obraz: (f, x) => (x === f ? Infinity : (x * f) / (x - f)),
+};
+
+const ANIMACJA = {
+  fizyka,
+  start(element, dane) {
+    const { d, h, h2 } = dane; // odległość AA′, wysokość przedmiotu i obrazu
+    const [AX, OY, S, WYS] = [80, 119, 17, 346];
+    const ZAKRES = { x: [3, 24], f: [3, 10] };
+    const AX2 = AX + d * S;
+    const [BY, BY2] = [OY - h * S, OY + h2 * S];
+    const KOLORY = ["#2563eb", "#0f766e", "#b45309"];
+    const kratka = [...Array(38).keys()].map((i) => `M${AX + (i - 4) * S} 0V${WYS}`).join("") + [...Array(21).keys()].map((i) => `M0 ${OY + (i - 7) * S}H640`).join("");
+    element.innerHTML = `
+      <div class="scena"><svg id="scena" class="optyka" viewBox="0 0 640 ${WYS}" role="img" aria-label="Szukanie położenia soczewki i ognisk na kratce">
+        <rect width="640" height="${WYS}" fill="#eef5fa"/><path d="${kratka}" stroke="#d3dfe8" stroke-width="1"/>
+        <path d="M0 ${OY}H640" stroke="#334155" stroke-width="2"/>
+        <g id="promienie" fill="none" stroke-width="2.5">${KOLORY.map((k, i) => `<path id="r${i}" stroke="${k}"/>`).join("")}</g>
+        <g id="swiatlo" fill="none" stroke-width="7" stroke-linecap="round" stroke-dasharray="0.1 44">${KOLORY.map((k, i) => `<path id="s${i}" stroke="${k}"/>`).join("")}</g>
+        <g stroke-width="5"><path id="AB" stroke="#7c3aed" fill="#7c3aed"/><path id="AB2" stroke="#1d2733" fill="#1d2733"/></g>
+        <text x="${AX - 8}" y="${BY + 4}" text-anchor="end" style="fill:#7c3aed">B</text><text x="${AX}" y="${OY + 24}" text-anchor="middle" style="fill:#7c3aed">A</text>
+        <text x="${AX2 + 9}" y="${BY2 + 4}">B′</text><text x="${AX2 + 9}" y="${OY - 9}">A′</text>
+        <g id="soczewka"><path d="M0 10V${WYS - 8}" stroke="#64748b" stroke-width="4"/><path d="M-8 20L0 4L8 20ZM-8 ${WYS - 18}L0 ${WYS - 2}L8 ${WYS - 18}Z" fill="#64748b"/></g>
+        ${KOLORY.map((k, i) => `<text id="n${i}" text-anchor="middle" style="fill:${k}">P${"₁₂₃"[i]}</text>`).join("")}
+        <circle id="F1" cy="${OY}" r="5" fill="#1d2733"/><text id="opisF1" y="${OY + 24}" text-anchor="end">F₁</text>
+        <circle id="punkt" r="6" fill="#fff" stroke="#1d2733" stroke-width="3"/>
+        <g id="raczka" class="chwyt"><rect x="-24" y="-26" width="48" height="${WYS}" fill="transparent"/><circle r="14" fill="#334155"/><path d="M-9 0H9M-5 -4l-4 4l4 4M5 -4l4 4l-4 4" fill="none" stroke="#fff" stroke-width="2"/></g>
+        <g id="raczka2" class="chwyt"><circle r="24" fill="transparent"/><circle r="8" fill="#1d2733" stroke="#fff" stroke-width="2"/></g><text id="opisF2" y="${OY - 14}" text-anchor="middle">F₂</text>
+      </svg></div>
+      <p class="podpis">Przesuwaj soczewkę i ognisko F₂, aż promienie z punktu <i>B</i> trafią w <i>B</i>′. Jedna kratka to 1 cm.</p>
+      <div class="suwaki">${suwak("x", "Odległość soczewki od <i>A</i>", ...ZAKRES.x, 0.5)}${suwak("f", "Ogniskowa <i>f</i>", ...ZAKRES.f, 0.5)}</div>
+      <ul class="wartosci"><li id="srodek"></li><li id="rownolegly"></li><li id="wniosek"></li></ul>
+      ${PRZYCISKI}`;
+    const $ = (id) => element.querySelector("#" + id);
+    let x, f, droga = 0;
+    strzalka($("AB"), AX, OY, 0, -h * S);
+    strzalka($("AB2"), AX2, OY, 0, h2 * S);
+
+    function ustaw(nazwa, wartosc) {
+      const w = Math.round(ogranicz(wartosc, ...ZAKRES[nazwa]) * 2) / 2;
+      if (nazwa === "x") x = w;
+      if (nazwa === "f") f = w;
+      opisz();
+    }
+    function wroc() {
+      ({ x, f } = dane);
+      opisz();
+    }
+    function opisz() {
+      [$("x").value, $("f").value] = [x, f];
+      $("wx").textContent = liczba(x, 1) + " cm";
+      $("wf").textContent = liczba(f, 1) + " cm";
+      // Gdzie promienie przechodzą przez pionową linię A′B′; w B′ wysokość wynosi -h2.
+      const [r1, r2] = [fizyka.przezSrodek(h, x, d - x) + h2, fizyka.rownolegly(h, f, d - x) + h2];
+      const [dobry1, dobry2] = [r1, r2].map((r) => Math.abs(r) < 1e-6);
+      $("srodek").innerHTML = `P<sub>1</sub> przez środek soczewki ${
+        dobry1 ? `trafia w <i>B</i>′: <b>soczewka stoi dobrze</b>, ${liczba(x, 0)} cm od <i>A</i> i ${liczba(d - x, 0)} cm od <i>A</i>′` : `przechodzi ${r1 > 0 ? "nad" : "pod"} <i>B</i>′: <b>przesuń soczewkę w ${r1 > 0 ? "lewo" : "prawo"}</b>`
+      }`;
+      $("rownolegly").innerHTML = `P<sub>2</sub>, przed soczewką równoległy do osi, ${dobry2 ? "trafia w <i>B</i>′" : `przechodzi ${r2 > 0 ? "nad" : "pod"} <i>B</i>′: <b>${r2 > 0 ? "zmniejsz" : "zwiększ"} ogniskową</b>`}`;
+      $("wniosek").innerHTML =
+        dobry1 && dobry2
+          ? `Od soczewki do F<sub>2</sub> jest ${liczba(f, 0)} kratek, więc <b><i>f</i> = ${liczba(f, 0)} cm</b>. Zgadza się też równanie: 1/${liczba(x, 0)} + 1/${liczba(d - x, 0)} = 1/${liczba(f, 0)}`
+          : "Ostry obraz powstaje tam, gdzie promienie się przecinają, a nie w miejscu <i>A</i>′<i>B</i>′";
+
+      const LX = AX + x * S;
+      const DALEKO = 640 - LX;
+      const s = DALEKO / S;
+      const naOsi = (w) => OY - w * S;
+      const y = fizyka.obraz(f, x);
+      const widac = y > 0 && LX + y * S < 634 && (h * y * S) / x < WYS - OY - 4;
+      const sciezki = [
+        `M${AX} ${BY}L640 ${naOsi(fizyka.przezSrodek(h, x, s))}`,
+        `M${AX} ${BY}H${LX}L640 ${naOsi(fizyka.rownolegly(h, f, s))}`,
+        x > f ? `M${AX} ${BY}L${LX} ${OY + (h * y * S) / x}H640` : "",
+      ];
+      sciezki.forEach((sciezka, i) => {
+        $("r" + i).setAttribute("d", sciezka);
+        $("s" + i).setAttribute("d", sciezka);
+      });
+      // Podpisy promieni przed soczewką.
+      const napisy = [[0.72, BY + 0.72 * h * S], [0.6, BY], [0.8, BY + (0.8 * (h * S + (h * y * S) / x))]];
+      napisy.forEach(([u, wys], i) => {
+        $("n" + i).setAttribute("x", AX + u * x * S + (i === 2 ? -16 : 6));
+        $("n" + i).setAttribute("y", wys - (i === 2 ? -10 : 9));
+        $("n" + i).setAttribute("visibility", (i === 2 && x <= f) || x < 6 ? "hidden" : "visible");
+      });
+      $("punkt").setAttribute("visibility", widac ? "visible" : "hidden");
+      if (widac) {
+        $("punkt").setAttribute("cx", LX + y * S);
+        $("punkt").setAttribute("cy", OY + (h * y * S) / x);
+      }
+      $("soczewka").setAttribute("transform", `translate(${LX} 0)`);
+      $("raczka").setAttribute("transform", `translate(${LX} ${WYS - 20})`);
+      $("raczka").firstElementChild.setAttribute("y", 20 - WYS);
+      $("F1").setAttribute("cx", LX - f * S);
+      $("opisF1").setAttribute("x", LX - f * S - 5);
+      $("raczka2").setAttribute("transform", `translate(${LX + f * S} ${OY})`);
+      $("opisF2").setAttribute("x", LX + f * S + 6);
+    }
+
+    chwytanie($("scena"), $("raczka"), (q) => ustaw("x", (q.x - AX) / S));
+    chwytanie($("scena"), $("raczka2"), (q) => ustaw("f", (q.x - AX) / S - x));
+    const stan = sterowanie(element, ["x", "f"], ustaw, wroc);
+    wroc();
+    petla((dt) => {
+      if (!stan.stoi) droga += 90 * dt;
+      $("swiatlo").setAttribute("stroke-dashoffset", -droga);
+    });
+  },
+};
+
+ANIMACJA.start(document.getElementById("animacja"), JSON.parse(decodeURIComponent(location.hash.slice(1))));</script></body></html>
