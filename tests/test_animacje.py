@@ -144,3 +144,55 @@ def test_obraz_w_soczewce_z_przeciecia_promieni(f, x):
     # Za soczewką: 1 - s/f (promień równoległy) i -s/x (promień przez środek), wysokość strzałki = 1.
     s = 1 / (1 / f - 1 / x)
     assert y == pytest.approx(s) and p == pytest.approx(abs(1 - s / f)) and 1 - s / f == pytest.approx(-s / x)
+
+
+@wymaga_node
+def test_lupa_i_znaczek_zgodne_z_kluczem_cke():
+    """Czerwiec 2023, zadanie 7."""
+    a, b = CKE["2023-czerwiec-7-1"]["dane"], CKE["2023-czerwiec-7-2"]["dane"]
+    y1, p1, f, f_odwrocony, y2 = js("soczewka", f"""[
+        fizyka.obraz({a["f"]}, {a["x"]}), fizyka.powiekszenie({a["f"]}, {a["x"]}),
+        fizyka.ogniskowa(6, 5, true), fizyka.ogniskowa(6, 5, false), fizyka.obraz({b["f"]}, {b["x"]})]""")
+    # Rysunek w kluczu: f = 146, P 90 i P′ 239 pikseli od soczewki, wysokości 45 i 118 pikseli.
+    assert a["x"] == pytest.approx(90 / 146, abs=0.01) and y1 == pytest.approx(-239 / 146, rel=0.02) and p1 == pytest.approx(118 / 45, rel=0.02)
+    assert f == b["f"] == 7.5 and y2 == pytest.approx(-5 * 6) and (b["x"], b["p"]) == (6, 5)
+    assert 1 / 6 + 1 / 30 == pytest.approx(1 / f_odwrocony)  # obraz też 5 razy wyższy, ale rzeczywisty
+
+
+@wymaga_node
+def test_wiazka_zgodna_z_kluczem_cke():
+    """Maj 2024, zadanie 9: d2 = 6 mm; soczewka S stoi 25 cm za soczewką R; w obu przypadkach wiązka jest równoległa."""
+    a, b = CKE["2024-maj-9-1"]["dane"], CKE["2024-maj-9-2"]["dane"]
+    w1, w2 = js("dwie-soczewki", f"""[{json.dumps(a)}, {json.dumps(b)}].map(d => fizyka.bieg(d.d1 || 1, d.f1, d.f2, d.L))""")
+    assert (a["f1"], a["f2"], a["d1"]) == (15, 40, 2.25) and -w1["h2"] == pytest.approx(6) and w1["k2"] == pytest.approx(0)
+    assert (b["f1"], b["f2"], b["L"]) == (-15, 40, 25) and w2["h2"] == pytest.approx(40 / 15) and w2["k2"] == pytest.approx(0)
+
+
+@wymaga_node
+def test_dwie_soczewki_zgodne_z_kluczem_cke():
+    """Grudzień 2024, zadanie 7: na rysunku 1. promień oddala się od osi, na 2. zbliża; oba sposoby dają ten sam promień."""
+    a = CKE["2024-grudzien-7"]["dane"]
+    for d, y, w in [(a["d"], 3, -2), (a["d2"], 5 / 3, -2 / 3)]:  # obraz punktu z S1 w soczewce S2: odległość i wysokość
+        r = js("dwie-soczewki", f"fizyka.bieg(1, 1, 1, {d})")
+        assert 1 / d + 1 / y == pytest.approx(1) and w == pytest.approx(-y / d)
+        assert r["h2"] + r["k2"] * y == pytest.approx(w)  # sposób 1
+        assert r["h2"] + r["k2"] == pytest.approx(r["k1"])  # sposób 2: promień przez środek S2 na wysokości k1·f
+        assert (r["h2"] * r["k2"] > 0) == (d == 1.5)
+    assert (a["d"], a["d2"], a["h"]) == (6 / 4, 10 / 4, pytest.approx(57 / 130, abs=0.01))  # podziałka co f/4
+
+
+@wymaga_node
+def test_miejsce_soczewki_zgodne_z_kluczem_cke():
+    """Maj 2025, zadanie 7: tylko x = 9 cm i f = 6 cm prowadzą oba promienie z B do B′; obraz rzeczywisty."""
+    a, b = CKE["2025-maj-7-2"]["dane"], CKE["2025-maj-7-1"]["dane"]
+    trafione = js("miejsce-soczewki", f"""(() => {{
+        const t = [];
+        for (let x = 1; x < 27; x += 0.5) for (let f = 1; f < 27; f += 0.5) {{
+            if (Math.abs(fizyka.przezSrodek(5, x, 27 - x) + 10) < 1e-9 && Math.abs(fizyka.rownolegly(5, f, 27 - x) + 10) < 1e-9) t.push([x, f, fizyka.obraz(f, x)]);
+        }}
+        return t;
+    }})()""")
+    assert trafione == [[9, 6, 18]] and (a["x"], a["f"], a["d"], a["h"], a["h2"]) == (9, 6, 27, 5, 10)
+    y, p, y_rozprasza, p_rozprasza = js("soczewka", f"[fizyka.obraz(1, {b['x']}), fizyka.powiekszenie(1, {b['x']}), fizyka.obraz(-1, {b['x']}), fizyka.powiekszenie(-1, {b['x']})]")
+    assert b["x"] == pytest.approx(9 / 6) and y > 0 and p == pytest.approx(b["p"])  # 7.1: PPF
+    assert y_rozprasza < 0 and p_rozprasza < 1

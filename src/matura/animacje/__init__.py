@@ -10,12 +10,20 @@ from pathlib import Path
 KATALOG = Path(__file__).parent
 
 # Animacje do zadań CKE: dane przepisane ręcznie z arkusza, wyniki sprawdzane w testach z zasadami oceniania.
-# W 7.1 ogniskowa nie jest podana, bo to wynik 7.2. W 7.3 odległości są w jednostkach f, a wysokości linii l i l′
-# (71 i 129 pikseli nad osią) zmierzono na rysunku.
+# Tam, gdzie arkusz nie podaje centymetrów, odległości są w jednostkach f i pochodzą z pomiaru rysunku:
+# czerwiec 2023, 7.1 (położenie strzałki w kluczu), czerwiec 2024, 7.3 (linie l i l′ są 71 i 129 pikseli nad osią),
+# grudzień 2024, 7 (podziałka co f/4). Animacja nie podaje wyniku następnego podpunktu.
 CKE = {
+    "2023-czerwiec-7-1": {"nazwa": "soczewka", "dane": {"widok": "lupa", "f": 1, "x": 0.62}},
+    "2023-czerwiec-7-2": {"nazwa": "soczewka", "dane": {"widok": "powiekszenie", "f": 7.5, "x": 6, "p": 5}},
+    "2024-maj-9-1": {"nazwa": "dwie-soczewki", "dane": {"widok": "wiazka", "f1": 15, "f2": 40, "L": 55, "d1": 2.25}},
+    "2024-maj-9-2": {"nazwa": "dwie-soczewki", "dane": {"widok": "wiazka", "f1": -15, "f2": 40, "L": 25}},
     "2024-czerwiec-7-1": {"nazwa": "soczewka", "dane": {"widok": "rodzaj", "f": 10, "x": 8, "x1": 8, "x2": 12}},
     "2024-czerwiec-7-2": {"nazwa": "soczewka", "dane": {"widok": "ogniskowa", "f": 10, "x": 8, "x1": 8, "x2": 12}},
     "2024-czerwiec-7-3": {"nazwa": "soczewka", "dane": {"widok": "konstrukcja", "f": 1, "x": 0.45, "p": 1.82}},
+    "2024-grudzien-7": {"nazwa": "dwie-soczewki", "dane": {"widok": "promien", "d": 1.5, "d2": 2.5, "h": 0.44}},
+    "2025-maj-7-1": {"nazwa": "soczewka", "dane": {"widok": "typ", "f": 1, "x": 1.5, "p": 2}},
+    "2025-maj-7-2": {"nazwa": "miejsce-soczewki", "dane": {"x": 9, "f": 6, "d": 27, "h": 5, "h2": 10}},
 }
 
 
