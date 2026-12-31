@@ -85,6 +85,11 @@ CKE = {
     # Bryła sztywna. Maj 2025, 2: zadanie jest na symbolach; kąt i promień otworu (w częściach R) odczytane z rysunku.
     "2025-maj-2-1": {"nazwa": "walec-rownia", "dane": {"widok": "wyscig", "w": 0.6, "beta": 23}},
     "2025-maj-2-2": {"nazwa": "walec-rownia", "dane": {"widok": "przyspieszenie", "w": 0.6, "beta": 23, "m": 1}},
+    # Grudzień 2024, 3.2: zadanie jest na symbolach, więc siła i masa są takie jak w maju 2024.
+    "2024-maj-2-1": {"nazwa": "walec-poziom", "dane": {"widok": "energia", "F": 30, "m": 10, "w": 0}},
+    "2024-maj-2-2": {"nazwa": "walec-poziom", "dane": {"widok": "przyspieszenie", "F": 30, "m": 10, "w": 0}},
+    "2024-grudzien-3-1": {"nazwa": "walec-poziom", "dane": {"widok": "punkty", "v": 2.5}},
+    "2024-grudzien-3-2": {"nazwa": "walec-poziom", "dane": {"widok": "tarcie", "F": 30, "m": 10, "h": 1}},
 }
 
 
@@ -92,7 +97,7 @@ CKE = {
 _GRUPY = {
     "gaz": ["wspolne-wykres", "wspolne-gaz"],
     "orbita": ["wspolne-wykres", "wspolne-orbita"],
-    "walec": ["wspolne-wykres", "wspolne-orbita"],  # z orbit bierze rysowanie wektorów
+    "walec": ["wspolne-wykres", "wspolne-orbita", "wspolne-walec"],  # z orbit bierze rysowanie wektorów
 }
 
 

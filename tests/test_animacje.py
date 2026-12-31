@@ -353,3 +353,19 @@ def test_walce_na_rowni_zgodne_z_kluczem_cke():
     assert a == pytest.approx(9.81 * math.sin(beta) / (1 + k2))
     assert a == pytest.approx(9.81 * math.sin(beta) - T) and k2 * a == pytest.approx(T)  # oba równania ruchu dla m = 1, R = 1
     assert obr == pytest.approx((k2 * v2**2 / 2) / energia[1])
+
+
+@wymaga_node
+def test_walec_na_poziomie_zgodny_z_kluczami_cke():
+    """Maj 2024, zadanie 2 (iloraz 2/3, a = 2 m/s²) i grudzień 2024, zadanie 3 (5 m/s, 2,5√2 m/s, Tx = F/3)."""
+    m, g = CKE["2024-maj-2-2"]["dane"], CKE["2024-grudzien-3-2"]["dane"]
+    v = CKE["2024-grudzien-3-1"]["dane"]["v"]
+    (post, obr), a, T, A, B, C, Tx, reszty = js("walec-poziom", f"""[fizyka.energie({m['m']}, fizyka.k(0), 1.7), fizyka.przyspieszenie({m['F']}, {m['m']}, 0.5), fizyka.tarcie({m['F']}, 0.5),
+        ...[0, Math.PI / 2, Math.PI].map((kat) => Math.hypot(...fizyka.predkoscPunktu({v}, kat))), fizyka.tarcie({g['F']}, 0.5, {g['h']}),
+        [0, 0.3, 0.5, 1].flatMap((h) => [0.5, 0.9].map((k) => {{
+            const [ma, T] = [7 * fizyka.przyspieszenie(20, 7, k, h), fizyka.tarcie(20, k, h)];
+            return [ma - (20 + T), k * ma - (h * 20 - T)];
+        }}))]""")
+    assert post / (post + obr) == pytest.approx(2 / 3) and a == pytest.approx(2) and T == pytest.approx(-10)
+    assert A == pytest.approx(5) and B == pytest.approx(2.5 * 2**0.5) and C == pytest.approx(0, abs=1e-12)
+    assert Tx == pytest.approx(g["F"] / 3) and all(abs(x) < 1e-9 for r in reszty for x in r)  # równania obu ruchów

@@ -9,23 +9,11 @@ const fizyka = {
   udzialObrotowy: (k) => k / (1 + k),
 };
 
-const RAD = Math.PI / 180;
 const DROGA = 2; // droga walca po równi w metrach
 const ZWOLNIENIE = 2;
-const KOLOR = { W1: "#5b7fb5", W2: "#e0912f", post: "#2f6fd0", obr: "#d64f42", zapas: "#cbd5e1", Q: "#475569", T: "#0f766e" };
-const K = (n) => dol("k", n);
 
 // Kąt, który zakreśla suwak albo uchwyt na końcu równi.
 const katRowni = (p, OX, OY) => Math.atan2(OY - p.y, Math.max(1, p.x - OX)) / RAD;
-
-// Tarcza walca: otwór i promień, po którym widać obrót.
-const tarcza = (id, R, barwa) => `<circle r="${R}" fill="${barwa}" stroke="#1d2733" stroke-width="1.5"/><circle id="${id}otwor" fill="#fff" stroke="#1d2733" stroke-width="1.5"/><path id="${id}znak" stroke="#1d2733" stroke-width="4"/>`;
-
-function ustawTarcze($, id, R, w, obrot) {
-  $(id + "otwor").setAttribute("r", w * R);
-  const [c, s] = [Math.cos(obrot), Math.sin(obrot)];
-  $(id + "znak").setAttribute("d", `M${w * R * c} ${w * R * s}L${R * c} ${R * s}`);
-}
 
 const WIDOKI = {
   // Zadanie 2.1: wyścig obu walców i podział energii.
@@ -55,9 +43,7 @@ const WIDOKI = {
       </svg></div>
       <p class="podpis">Przeciągnij brzeg otworu w walcu W2 albo koniec równi. Przerywane kółko pokazuje, gdzie był W2, gdy W1 dotarł na dół. Ruch jest zwolniony ${ZWOLNIENIE} razy. Zadanie nie podaje liczb: przyjęliśmy drogę ${DROGA} m, a kąt i wielkość otworu odczytaliśmy z rysunku.</p>
       <div class="suwaki">${nazwy.map((n) => suwak(n, ...suwaki[n])).join("")}</div>
-      <p class="podpis">${[[KOLOR.post, "energia ruchu postępowego"], [KOLOR.obr, "energia ruchu obrotowego"], [KOLOR.zapas, "energia potencjalna"]]
-        .map(([barwa, opis]) => `<span style="white-space:nowrap;margin-right:14px"><span style="display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:-2px;background:${barwa}"></span> ${opis}</span>`)
-        .join(" ")}</p>
+      ${legendaBarw([[KOLOR.post, "energia ruchu postępowego"], [KOLOR.obr, "energia ruchu obrotowego"], [KOLOR.zapas, "energia potencjalna"]])}
       ${slupki([["s1", "Energia W1"], ["s2", "Energia W2"]])}
       <ul class="wartosci"><li id="li0"></li><li id="li1"></li><li id="li2"></li></ul>
       ${PRZYCISKI}`;
