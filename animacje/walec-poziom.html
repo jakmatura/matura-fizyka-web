@@ -269,6 +269,9 @@ const legendaBarw = (lista) => `<p class="podpis">${lista
   .map(([barwa, opis]) => `<span style="white-space:nowrap;margin-right:14px"><span style="display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:-2px;background:${barwa}"></span> ${opis}</span>`)
   .join(" ")}</p>`;
 
+// Wartość x zaokrąglona do kroku suwaka i ograniczona do jego zakresu.
+const naZakres = ([, od, do_, krok], x) => +ogranicz(Math.round(x / krok) * krok, od, do_).toFixed(2);
+
 // Walec toczący się bez poślizgu po poziomym podłożu, ciągnięty poziomą siłą F. Moment bezwładności I = kmR².
 const fizyka = {
   // Jednorodny walec z osiowym otworem o promieniu wR.
@@ -286,7 +289,6 @@ const DROGA = 3; // droga walca w metrach
 const ZWOLNIENIE = 2;
 const PODLOZE = "#cfd8e3";
 const zeZnakiem = (x, miejsca = 1) => (+x.toFixed(miejsca) > 0 ? "+" : "") + liczba(+x.toFixed(miejsca) || 0, miejsca);
-const naZakres = ([, od, do_, krok], x) => +ogranicz(Math.round(x / krok) * krok, od, do_).toFixed(2);
 
 // Zadanie z maja 2024: siła przyłożona do osi. Widok „energia” pokazuje podział energii, a „przyspieszenie” siły i ruch.
 function ciagnietyZaOs(element, dane) {
