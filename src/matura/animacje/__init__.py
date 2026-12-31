@@ -82,11 +82,18 @@ CKE = {
     "2026-maj-5-2": {"nazwa": "orbita-elipsa", "dane": {**_R, "widok": "okres"}},
     "2026-maj-5-3": {"nazwa": "orbita-elipsa", "dane": {**_R, "widok": "przyspieszenia"}},
     "2026-maj-5-4": {"nazwa": "orbita-elipsa", "dane": {**_R, "widok": "predkosci"}},
+    # Bryła sztywna. Maj 2025, 2: zadanie jest na symbolach; kąt i promień otworu (w częściach R) odczytane z rysunku.
+    "2025-maj-2-1": {"nazwa": "walec-rownia", "dane": {"widok": "wyscig", "w": 0.6, "beta": 23}},
+    "2025-maj-2-2": {"nazwa": "walec-rownia", "dane": {"widok": "przyspieszenie", "w": 0.6, "beta": 23, "m": 1}},
 }
 
 
 # Pliki wspólne dla grupy animacji; grupę wskazuje początek nazwy.
-_GRUPY = {"gaz": ["wspolne-wykres", "wspolne-gaz"], "orbita": ["wspolne-wykres", "wspolne-orbita"]}
+_GRUPY = {
+    "gaz": ["wspolne-wykres", "wspolne-gaz"],
+    "orbita": ["wspolne-wykres", "wspolne-orbita"],
+    "walec": ["wspolne-wykres", "wspolne-orbita"],  # z orbit bierze rysowanie wektorów
+}
 
 
 def skrypt(nazwa):

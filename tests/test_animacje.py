@@ -1,6 +1,7 @@
 """Fizyka animacji (JavaScript) daje te same wyniki co zadania (Python)."""
 
 import json
+import math
 import shutil
 import subprocess
 
@@ -335,3 +336,20 @@ def test_ziemia_i_ksiezyc_zgodne_z_kluczem_cke():
     (zs, sk), x, (fz, fk) = js("orbita-ziemia-ksiezyc", f"(x => [fizyka.odSrodkaMasy({d['d']}, {d['k']}), x, fizyka.sily(x, {d['d']}, {d['k']})])(fizyka.punktRownowagi({d['d']}, {d['k']}))")
     assert zs / sk == pytest.approx(1 / 81.28) and zs + sk == pytest.approx(384.4)
     assert round(x) == 346 and fz == pytest.approx(fk)
+
+
+@wymaga_node
+def test_walce_na_rowni_zgodne_z_kluczem_cke():
+    """Maj 2025, zadanie 2: odpowiedzi PPF oraz a = g·sin β / (1 + k₂); ruch liczony niezależnie z równań dynamiki."""
+    d = CKE["2025-maj-2-2"]["dane"]
+    beta, w = math.radians(d["beta"]), d["w"]
+    k1, k2, v1, v2, a, T, obr, pelny, obrecz = js("walec-rownia", f"""(([k1, k2], b) => [k1, k2, fizyka.predkosc(b, k1, 2), fizyka.predkosc(b, k2, 2),
+        fizyka.przyspieszenie(b, k2), fizyka.tarcie(1, b, k2), fizyka.udzialObrotowy(k2), fizyka.k(0), fizyka.k(1)])([0, {w}].map(fizyka.k), {beta})""")
+    # Moment bezwładności jako suma cienkich pierścieni o masie proporcjonalnej do promienia.
+    r = [w + (1 - w) * (i + 0.5) / 2000 for i in range(2000)]
+    assert k2 == pytest.approx(sum(x**3 for x in r) / sum(r), rel=1e-5) and (pelny, obrecz) == (0.5, 1)
+    energia = [v**2 / 2 * (1 + k) for v, k in ((v1, k1), (v2, k2))]
+    assert k2 > k1 and energia[0] == pytest.approx(energia[1]) == pytest.approx(9.81 * 2 * math.sin(beta)) and v1 > v2  # P, P, F
+    assert a == pytest.approx(9.81 * math.sin(beta) / (1 + k2))
+    assert a == pytest.approx(9.81 * math.sin(beta) - T) and k2 * a == pytest.approx(T)  # oba równania ruchu dla m = 1, R = 1
+    assert obr == pytest.approx((k2 * v2**2 / 2) / energia[1])
