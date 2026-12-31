@@ -3,7 +3,7 @@ const $ = (id) => document.getElementById(id);
 const TRESC = $("tresc");
 let CKE, NOWE, DZIALY;
 // Wersja plików w adresach: bez niej przeglądarka łączyła nową stronę ze starym wyglądem z pamięci.
-const WERSJA = "ee2330fe82b2";
+const WERSJA = "193e97e2548a";
 
 const wzor = (t, blok = false) => katex.renderToString(t, { displayMode: blok, throwOnError: false, output: "html" });
 const md = (t) => markdown(t, wzor);
@@ -490,8 +490,8 @@ function pokazStrone() {
   document.querySelector(".menu").innerHTML = MENU.map(([id, nazwa]) => `<a href="#${id}">${nazwa}</a>`).join("");
   document.querySelector(".dolne").innerHTML = MENU.map(([id, , krotko]) => `<a href="#${id}">${ZNAKI[id]}${krotko}</a>`).join("");
   try {
-    const dane = await (await fetch(`dane.json?v=${WERSJA}`)).json();
-    [CKE, NOWE, DZIALY] = [dane.cke, dane.nowe, dane.dzialy];
+    const [zadania, zycie] = await Promise.all(["zadania", "zycie"].map(async (p) => (await fetch(`${p}.json?v=${WERSJA}`)).json()));
+    [CKE, NOWE, DZIALY] = [zadania.cke, [...zadania.nowe, ...zycie], zadania.dzialy];
   } catch {
     brakPliku();
     return;
