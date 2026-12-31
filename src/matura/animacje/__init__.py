@@ -21,6 +21,8 @@ _S2 = {"cialo": "S2", "rP": 120, "rA": 1820, "T": 16}
 _CHIRON = {"cialo": "Chiron", "rP": 8.5, "rA": 18.9}
 _R = {"cialo": "R", "rP": 0.81, "PA": 5.62}
 
+_KLOCKI = {"aA": 2, "aB": 4, "ro": 1, "mC": 56, "m": 92, "M": 98, "h": 15}
+
 # Animacje do zadań CKE: dane przepisane ręcznie z arkusza, wyniki sprawdzane w testach z zasadami oceniania.
 # Tam, gdzie arkusz nie podaje centymetrów, odległości są w jednostkach f i pochodzą z pomiaru rysunku:
 # czerwiec 2023, 7.1 (położenie strzałki w kluczu), czerwiec 2024, 7.3 (linie l i l′ są 71 i 129 pikseli nad osią),
@@ -95,6 +97,11 @@ CKE = {
     "2023-maj-3-2": {"nazwa": "walec-stol", "dane": {"widok": "przyspieszenie", "mw": 1, "mc": 1, "R": 6}},
     "2026-maj-3-1": {"nazwa": "walec-bloczek", "dane": {"widok": "rownowaga", "mc": 3, "mw": 2, "alfa": 45, "q": 1}},
     "2026-maj-3-2": {"nazwa": "walec-bloczek", "dane": {"widok": "przyspieszenie", "mc": 4, "mw": 2, "alfa": 45, "p": 0.5}},
+    # Czerwiec 2023, 3: arkusz podaje tylko krawędzie klocków; masy m i M (g) oraz pół długości belki h (cm) są przykładowe.
+    "2023-czerwiec-3-1": {"nazwa": "belka-klocki", "dane": {"widok": "ciezarek", **_KLOCKI}},
+    "2023-czerwiec-3-2": {"nazwa": "belka-klocki", "dane": {"widok": "zdania", **_KLOCKI}},
+    "2024-czerwiec-2-1": {"nazwa": "belka-podpory", "dane": {"widok": "sily", "m": 120, "l": 2.8, "d": 1, "g": 9.8}},
+    "2024-czerwiec-2-2": {"nazwa": "belka-podpory", "dane": {"widok": "obliczenia", "m": 120, "l": 2.8, "d": 1, "g": 9.8, "os": "B"}},
 }
 
 
@@ -102,6 +109,7 @@ CKE = {
 _GRUPY = {
     "gaz": ["wspolne-wykres", "wspolne-gaz"],
     "orbita": ["wspolne-wykres", "wspolne-orbita"],
+    "belka": ["wspolne-wykres", "wspolne-orbita", "wspolne-walec"],
     "walec": ["wspolne-wykres", "wspolne-orbita", "wspolne-walec"],  # z orbit bierze rysowanie wektorów
 }
 

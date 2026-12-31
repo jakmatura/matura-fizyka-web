@@ -394,3 +394,25 @@ def test_bloczek_zgodny_z_kluczem_cke():
     spoczynek, F, Fn, a = js("walec-bloczek", f"""(F => [fizyka.sila({mc}, {mw}, 0), F, fizyka.napiecie({mc}, G / 2), fizyka.przyspieszenie({mc}, {mw}, F)])(fizyka.sila({mc}, {mw}, {d['p']} * G))""")
     assert spoczynek == pytest.approx(mc * 9.81) and F == pytest.approx(9.81 / 2 * (mc - mw / 2))
     assert a == pytest.approx(9.81 / 2) and mw / 2 * a == pytest.approx(Fn - F) and mc * a == pytest.approx(mc * 9.81 - Fn)
+
+
+@wymaga_node
+def test_belka_z_klockami_zgodna_z_kluczem_cke():
+    """Czerwiec 2023, zadanie 3: masa ciężarka C to 56 g, a odpowiedzi w 3.2 to PFP."""
+    d = CKE["2023-czerwiec-3-1"]["dane"]
+    r = lambda **zmiany: f"fizyka.roznica({json.dumps({**d, **zmiany})})"
+    mc, *z = js("belka-klocki", f"""[fizyka.masaC({json.dumps(d)}), {r()}, {r(m=152)}, {r(ro=0, mC=0)}, {r(mC=0)}, {r(mC=0, xA=5)},
+        {r(mC=0, s=3)}, {r(mC=0, s=-4)}, {r(ro=0.75, mC=42)}]""")
+    rowne, inna_masa, etap1, bez_c, blizej, do_b, do_a, rzadsza = z
+    assert mc == 56
+    assert [rowne, inna_masa, etap1, blizej, do_a, rzadsza] == pytest.approx([0] * 6)  # zdania 1 i 3: P
+    assert do_b > bez_c > 0  # zdanie 2: F, przesunięcie O w stronę B zwiększa przewagę A
+
+
+@wymaga_node
+def test_belka_na_podporach_zgodna_z_kluczem_cke():
+    """Czerwiec 2024, zadanie 2: FA = 470,4 N w dół, FB = 1646,4 N w górę."""
+    d = CKE["2024-czerwiec-2-2"]["dane"]
+    F, srodek, dalej, obrot = js("belka-podpory", f"""[...[{d['d']}, 1.4, 2.8].map((d) => fizyka.sily({d['m']}, {d['l']}, d, {d['g']})), fizyka.obrot({d['l']}, {d['d']}, {d['g']}, 0)]""")
+    assert F["A"] == pytest.approx(-470.4) and F["B"] == pytest.approx(1646.4) and F["Q"] == pytest.approx(1176)
+    assert srodek["A"] == pytest.approx(0) and dalej["A"] == pytest.approx(dalej["B"]) and obrot > 0
