@@ -3,7 +3,7 @@ const $ = (id) => document.getElementById(id);
 const TRESC = $("tresc");
 let CKE, NOWE, DZIALY;
 // Wersja plików w adresach: bez niej przeglądarka łączyła nową stronę ze starym wyglądem z pamięci.
-const WERSJA = "193e97e2548a";
+const WERSJA = "9d04ae4b9ae2";
 
 const wzor = (t, blok = false) => katex.renderToString(t, { displayMode: blok, throwOnError: false, output: "html" });
 const md = (t) => markdown(t, wzor);
@@ -177,6 +177,7 @@ function stronaStart() {
 }
 
 // --- Zadania CKE ---------------------------------------------------------
+const ZNAK_ANIMACJI = '<span class="z-animacja" role="img" aria-label="z animacją"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6.500V17.500L18 12Z"/></svg></span>';
 const filtr = { dzial: "", sesja: "", stan: "", tekst: "" };
 function przefiltrowane() {
   const wyniki = ostatnie(czytaj("postepy", []));
@@ -187,6 +188,7 @@ function przefiltrowane() {
       (!filtr.sesja || `${z.rok}-${z.sesja}` === filtr.sesja) &&
       z.tresc.toLowerCase().includes(filtr.tekst.toLowerCase().trim()) &&
       (filtr.stan !== "nowe" || !w) &&
+      (filtr.stan !== "animacja" || z.animacja) &&
       (filtr.stan !== "poprawa" || (w && w.punkty < w.maks))
     );
   });
@@ -198,12 +200,12 @@ function stronaCke(id) {
   const sesje = [...new Map(CKE.map((x) => [`${x.rok}-${x.sesja}`, egzamin(x)]))];
   const dzialy = Object.keys(DZIALY).filter((d) => CKE.some((x) => x.dzial === d));
   TRESC.innerHTML = `<div class="szeroko"><h1>Zadania CKE</h1>
-    <p class="opis">Wybierz zadanie. Kolor oznacza dział, a pod numerem widać punkty albo Twój ostatni wynik.</p>
+    <p class="opis">Wybierz zadanie. Kolor oznacza dział, a pod numerem widać punkty albo Twój ostatni wynik. Znak ${ZNAK_ANIMACJI} oznacza animację w rozwiązaniu.</p>
     <div class="dzialy" role="group" aria-label="Dział"><button data-dzial="" aria-pressed="${!filtr.dzial}">Wszystkie</button>${dzialy.map((d) => `<button data-dzial="${d}" aria-pressed="${filtr.dzial === d}" style="${kolor(d)}">${ikona(null, d, "mala")}${html(DZIALY[d])}</button>`).join("")}</div>
     <div class="filtry">
       <label class="pole">Szukaj w treści<input type="search" id="f-tekst" placeholder="np. soczewka" value="${html(filtr.tekst)}"></label>
       <label class="pole">Egzamin<select id="f-sesja">${opcje([["", "Wszystkie"], ...sesje], filtr.sesja)}</select></label>
-      <label class="pole">Pokaż<select id="f-stan">${opcje([["", "Wszystkie"], ["nowe", "Nierozwiązane"], ["poprawa", "Do poprawy"]], filtr.stan)}</select></label>
+      <label class="pole">Pokaż<select id="f-stan">${opcje([["", "Wszystkie"], ["nowe", "Nierozwiązane"], ["poprawa", "Do poprawy"], ["animacja", "Z animacją"]], filtr.stan)}</select></label>
     </div><div id="mapa"></div></div>`;
   const mapa = () => {
     const wyniki = ostatnie(czytaj("postepy", []));
@@ -217,7 +219,7 @@ function stronaCke(id) {
               <ul class="kafle">${zadania
                 .map((x) => {
                   const w = wyniki[x.id];
-                  return `<li><a class="kafel ${w ? (w.punkty === w.maks ? "pelny" : "czesc") : ""}" style="${kolor(x.dzial)}" href="#cke/${x.id}" title="${html(DZIALY[x.dzial])}"><strong>${numer(x)}</strong><small>${w ? `${w.punkty} / ${w.maks}` : `${x.punkty} pkt`}</small></a></li>`;
+                  return `<li><a class="kafel ${w ? (w.punkty === w.maks ? "pelny" : "czesc") : ""}" style="${kolor(x.dzial)}" href="#cke/${x.id}" title="${html(DZIALY[x.dzial])}${x.animacja ? ", z animacją w rozwiązaniu" : ""}">${x.animacja ? ZNAK_ANIMACJI : ""}<strong>${numer(x)}</strong><small>${w ? `${w.punkty} / ${w.maks}` : `${x.punkty} pkt`}</small></a></li>`;
                 })
                 .join("")}</ul></section>`;
           })
