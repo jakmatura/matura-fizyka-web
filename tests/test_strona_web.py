@@ -12,7 +12,8 @@ from matura.arkusz_probny import PUNKTY_ARKUSZA
 from matura.baza import wczytaj
 from matura.generator import na_liczbe, poprawna
 from matura.postepy import podsumowanie
-from matura.strona_web import KORZEN, dane, zbuduj
+from matura.strona_web import ADRES, KORZEN, dane, pliki_danych, zbuduj
+from matura.szablony import SZABLONY
 
 wymaga_node = pytest.mark.skipif(not shutil.which("node"), reason="brak Node")
 
@@ -29,7 +30,9 @@ def node(kod, *pliki):
 
 
 def test_strona_jest_kompletna(strona):
-    d = json.loads((strona / "dane.json").read_text(encoding="utf-8"))
+    d, zycie = (json.loads((strona / f"{n}.json").read_text(encoding="utf-8")) for n in ("zadania", "zycie"))
+    d["nowe"] += zycie
+    assert [s["id"] for s in d["nowe"]] == list(SZABLONY)
     assert len(d["cke"]) == len(wczytaj(KORZEN / "data" / "zadania.json"))
     for z in d["cke"]:
         assert all((strona / "obrazy" / o).exists() for o in z["obrazy"] + z["obrazy_rozwiazania"])
@@ -39,7 +42,19 @@ def test_strona_jest_kompletna(strona):
         assert "rysunek" not in z or (strona / "rysunki" / z["rysunek"]).exists()
     pliki = json.loads(re.search(r"const PODSTAWA = (\[.*?\]);", (strona / "sw.js").read_text(encoding="utf-8")).group(1))
     assert not any("WERSJA_PLIKOW" in p.read_text(encoding="utf-8") for p in strona.glob("*.*s")) and "WERSJA_PLIKOW" not in (strona / "index.html").read_text(encoding="utf-8")
-    assert "dane.json" in pliki and all((strona / p).exists() for p in pliki)
+    assert {"zadania.json", "zycie.json"} <= set(pliki) and "sitemap.xml" not in pliki and all((strona / p).exists() for p in pliki)
+
+
+def test_wyszukiwarka_moze_przeczytac_strone(strona):
+    index, robots, mapa = ((strona / p).read_text(encoding="utf-8") for p in ("index.html", "robots.txt", "sitemap.xml"))
+    assert "noindex" not in index and f'<link rel="canonical" href="{ADRES}">' in index
+    assert "Disallow: /\n" not in robots and f"Sitemap: {ADRES}sitemap.xml" in robots and f"<loc>{ADRES}</loc>" in mapa
+    naglowek = re.search(r"<h1>.*?</h1>", index).group(0)
+    assert naglowek in (strona / "aplikacja.js").read_text(encoding="utf-8")
+    assert all("noindex,indexifembedded" in p.read_text(encoding="utf-8") for p in (strona / "animacje").glob("*.html"))
+    # Google czyta tylko pierwsze 2 MB każdego pliku, a ucięty JSON zatrzymałby całą stronę.
+    rozmiary = [len(t.encode()) for t in pliki_danych(dane()).values()] + [p.stat().st_size for p in strona.rglob("*.*") if p.suffix in (".html", ".js", ".css")]
+    assert max(rozmiary) < 2_000_000
 
 
 def test_nie_nadpisuje_obcego_katalogu(tmp_path):

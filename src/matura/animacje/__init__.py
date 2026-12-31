@@ -106,6 +106,7 @@ def strona(nazwa, dane=None, styl_dodatkowy=""):
     return (
         '<!DOCTYPE html><html lang="pl"><head><meta charset="utf-8">'
         '<meta name="viewport" content="width=device-width,initial-scale=1">'
+        '<meta name="robots" content="noindex,indexifembedded">'  # w wyszukiwarce tylko jako część strony z zadaniem
         f'<style>{styl}{styl_dodatkowy}</style></head><body><div id="animacja"></div>'
         '<script>document.body.classList.toggle("skrot", /[?&]skrot/.test(location.search));</script>'
         f'<script>{skrypt(nazwa)}\nANIMACJA.start(document.getElementById("animacja"), {dane_js});</script></body></html>'

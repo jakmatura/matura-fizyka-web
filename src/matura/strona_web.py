@@ -19,6 +19,7 @@ POLA_NOWE = (
     "szablon", "wybory", "zasady", "rysunek", "animacja",
 )  # fmt: skip
 ZNACZNIK = ".strona-matura"
+ADRES = "https://jakmatura.pl/"
 
 
 def dane(warianty=WARIANTY):
@@ -38,6 +39,13 @@ def dane(warianty=WARIANTY):
         for s in SZABLONY.values()
     ]  # fmt: skip
     return {"dzialy": NAZWY_DZIALOW, "cke": cke, "nowe": nowe}
+
+
+def pliki_danych(d):
+    """Dwa pliki zamiast jednego, bo Google czyta tylko pierwsze 2 MB każdego pliku; zadania z życia są na końcu listy."""
+    zycie = [s for s in d["nowe"] if s["zycie"]]
+    zadania = {**d, "nowe": [s for s in d["nowe"] if not s["zycie"]]}
+    return {f"{n}.json": json.dumps(t, ensure_ascii=False, separators=(",", ":")) for n, t in (("zadania", zadania), ("zycie", zycie))}
 
 
 def _ikona(cel, bok):
@@ -68,7 +76,8 @@ def zbuduj(cel, warianty=WARIANTY):
     styl_animacji = (cel / "animacje.css").read_text(encoding="utf-8")
     (cel / "animacje.css").unlink()
     (cel / ZNACZNIK).touch()
-    (cel / "dane.json").write_text(json.dumps(dane(warianty), ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    for nazwa, zawartosc in pliki_danych(dane(warianty)).items():
+        (cel / nazwa).write_text(zawartosc, encoding="utf-8")
     zrodlo = KORZEN / "data" / "obrazy"
     wycinki = sorted(zrodlo.rglob("*.png"))
     with ThreadPoolExecutor(4) as pula:
@@ -79,12 +88,18 @@ def zbuduj(cel, warianty=WARIANTY):
         (cel / "animacje" / f"{nazwa}.html").write_text(animacje.strona(nazwa, styl_dodatkowy=styl_animacji), encoding="utf-8")
     for bok in (192, 512):
         _ikona(cel / f"ikona-{bok}.png", bok)
-    (cel / "robots.txt").write_text("User-agent: *\nDisallow: /\n", encoding="utf-8")
+    # Wyszukiwarki widzą stronę, ale skany CKE nie trafiają do wyszukiwania obrazów.
+    (cel / "robots.txt").write_text(f"User-agent: *\nDisallow: /obrazy/\n\nSitemap: {ADRES}sitemap.xml\n", encoding="utf-8")
+    (cel / "sitemap.xml").write_text(
+        '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
+        f"<url><loc>{ADRES}</loc></url></urlset>\n",
+        encoding="utf-8",
+    )
     (cel / ".nojekyll").touch()
 
     # Poza obrazami wszystko jest dostępne bez internetu od pierwszego otwarcia.
     pliki = sorted(p.relative_to(cel).as_posix() for p in cel.rglob("*") if p.is_file() and not p.name.startswith("."))
-    podstawa = [p for p in pliki if not p.startswith("obrazy/") and p not in ("sw.js", "robots.txt")]
+    podstawa = [p for p in pliki if not p.startswith("obrazy/") and p not in ("sw.js", "robots.txt", "sitemap.xml")]
     skrot = hashlib.sha256()
     for p in pliki:
         skrot.update(p.encode() + (cel / p).read_bytes())
