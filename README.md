@@ -1,10 +1,10 @@
 # Matura z fizyki (poziom rozszerzony)
 
-**Strona dla uczniów: https://jakmatura.github.io/matura-fizyka-web/**
+**Strona dla uczniów: https://jakmatura.pl/**
 
 Prawdziwe zadania CKE z oficjalnymi rozwiązaniami oraz nowe zadania na ich wzór, z losowanymi danymi i interaktywnymi animacjami. Za darmo i bez konta.
 
-To niekomercyjny projekt [JakMaTura](https://www.youtube.com/@jakmatura-fizyka207), tworzony po godzinach z pomocą [Claude Opus 5.6 i innych narzędzi AI](#narzędzia-ai) ([kilka słów od autora](https://jakmatura.github.io/matura-fizyka-web/#o-projekcie)). Każda pomoc się przyda: [zgłoś błąd albo pomysł](https://github.com/jakmatura/matura-fizyka-web/issues/new) lub zobacz, [jak pomóc](#jak-pomóc).
+To niekomercyjny projekt [JakMaTura](https://www.youtube.com/@jakmatura-fizyka207), tworzony po godzinach z pomocą [Claude Opus 5.6 i innych narzędzi AI](#narzędzia-ai) ([kilka słów od autora](https://jakmatura.pl/#o-projekcie)). Każda pomoc się przyda: [zgłoś błąd albo pomysł](https://github.com/jakmatura/matura-fizyka-web/issues/new) lub zobacz, [jak pomóc](#jak-pomóc).
 
 Oprócz strony jest tu też aplikacja, która działa lokalnie na komputerze. Internet jest jej potrzebny tylko do instalacji i do pobierania arkuszy.
 
@@ -56,14 +56,16 @@ python3 -m http.server 8600 --bind 127.0.0.1 --directory dist
 
 Potem otwórz http://localhost:8600. Pierwsze polecenie tworzy katalog `dist` z gotową stroną, którą można umieścić na dowolnym serwerze plików statycznych.
 
-Strona jest opublikowana pod adresem https://jakmatura.github.io/matura-fizyka-web/. Kod źródłowy jest w gałęzi `main`, a gotowe pliki strony w gałęzi `gh-pages`. Aktualizacja po zbudowaniu `dist`, dla osób z prawem zapisu:
+Strona jest opublikowana pod adresem https://jakmatura.pl/. Kod źródłowy jest w gałęzi `main`, a gotowe pliki strony w gałęzi `gh-pages`. Aktualizacja po zbudowaniu `dist`, dla osób z prawem zapisu:
 
 ```bash
 git clone --branch gh-pages https://github.com/jakmatura/matura-fizyka-web.git ../matura-fizyka-strona
-rsync -a --delete --exclude .git --exclude README.md --exclude .strona-matura dist/ ../matura-fizyka-strona/
+rsync -a --delete --exclude .git --exclude README.md --exclude CNAME --exclude .strona-matura dist/ ../matura-fizyka-strona/
 cd ../matura-fizyka-strona
 git add -A && git commit -m "Update the study site" && git push
 ```
+
+Plik `CNAME` w gałęzi `gh-pages` łączy stronę z domeną jakmatura.pl, dlatego aktualizacja go pomija. Dawny adres jakmatura.github.io/matura-fizyka-web przekierowuje na nową domenę.
 
 Każdy typ nowego zadania ma na stronie 30 przygotowanych wariantów. Wyniki zapisują się tylko w przeglądarce ucznia; w Postępach można pobrać ich kopię i wczytać ją na innym urządzeniu.
 
