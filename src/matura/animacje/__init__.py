@@ -102,6 +102,15 @@ CKE = {
     "2023-czerwiec-3-2": {"nazwa": "belka-klocki", "dane": {"widok": "zdania", **_KLOCKI}},
     "2024-czerwiec-2-1": {"nazwa": "belka-podpory", "dane": {"widok": "sily", "m": 120, "l": 2.8, "d": 1, "g": 9.8}},
     "2024-czerwiec-2-2": {"nazwa": "belka-podpory", "dane": {"widok": "obliczenia", "m": 120, "l": 2.8, "d": 1, "g": 9.8, "os": "B"}},
+    # Zjawisko Dopplera. Czerwiec 2024, 5 i maj 2024, 4.1: prędkości przykładowe, żeby nie podać wyniku 4.2 (340/11 m/s).
+    # Maj 2023, 4: ``b`` to prędkość sondy na rysunku w częściach c, celowo przesadzona; f w GHz, df w kHz, v w km/s.
+    "2023-maj-4-1": {"nazwa": "doppler-sonda", "dane": {"widok": "wyscig", "b": 0.2}},
+    "2023-maj-4-2": {"nazwa": "doppler-sonda", "dane": {"widok": "czestotliwosc", "f": 3, "df": 750}},
+    "2023-maj-4-3": {"nazwa": "doppler-sonda", "dane": {"widok": "dlugosc", "f": 3, "b": 0.25}},
+    "2023-maj-4-4": {"nazwa": "doppler-sonda", "dane": {"widok": "predkosc", "f": 3, "v": 75}},
+    "2024-maj-4-1": {"nazwa": "doppler-dzwiek", "dane": {"widok": "zdania", "vd": 340, "v0": 60, "v1": 10}},
+    "2024-maj-4-2": {"nazwa": "doppler-dzwiek", "dane": {"widok": "predkosc", "vd": 340, "v0": 30.9}},
+    "2024-czerwiec-5": {"nazwa": "doppler-dzwiek", "dane": {"widok": "glosnik", "vd": 340, "v0": 60, "v1": 10}},
 }
 
 
@@ -109,6 +118,7 @@ CKE = {
 _GRUPY = {
     "gaz": ["wspolne-wykres", "wspolne-gaz"],
     "orbita": ["wspolne-wykres", "wspolne-orbita"],
+    "doppler": ["wspolne-wykres", "wspolne-orbita", "wspolne-walec", "wspolne-doppler"],
     "belka": ["wspolne-wykres", "wspolne-orbita", "wspolne-walec"],
     "walec": ["wspolne-wykres", "wspolne-orbita", "wspolne-walec"],  # z orbit bierze rysowanie wektorów
 }

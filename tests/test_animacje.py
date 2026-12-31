@@ -416,3 +416,41 @@ def test_belka_na_podporach_zgodna_z_kluczem_cke():
     F, srodek, dalej, obrot = js("belka-podpory", f"""[...[{d['d']}, 1.4, 2.8].map((d) => fizyka.sily({d['m']}, {d['l']}, d, {d['g']})), fizyka.obrot({d['l']}, {d['d']}, {d['g']}, 0)]""")
     assert F["A"] == pytest.approx(-470.4) and F["B"] == pytest.approx(1646.4) and F["Q"] == pytest.approx(1176)
     assert srodek["A"] == pytest.approx(0) and dalej["A"] == pytest.approx(dalej["B"]) and obrot > 0
+
+
+@wymaga_node
+def test_doppler_dla_dzwieku_zgodny_z_kluczami_cke():
+    """Maj 2024, zadanie 4 (PPP, v ≈ 31 m/s) i czerwiec 2024, zadanie 5 (FPF)."""
+    d = CKE["2024-maj-4-2"]["dane"]
+    v, iloraz, fB, fA, lA = js("doppler-dzwiek", f"""[fizyka.predkosc(1.2, {d['vd']}), fizyka.dlugosc(-{d['v0']}, {d['vd']}) / fizyka.dlugosc({d['v0']}, {d['vd']}),
+        [50, 30, 10].map((v) => fizyka.czestotliwosc(-v, 340)), [50, 30, 10].map((v) => fizyka.czestotliwosc(v, 340)), [50, 30, 10].map((v) => fizyka.dlugosc(v, 340))]""")
+    assert v == pytest.approx(340 / 11) and round(v) == 31 and iloraz == pytest.approx(1.2, abs=1e-3)
+    assert fB == sorted(fB) and max(fB) < 1  # coraz wolniej: B słyszy coraz wyższy dźwięk, zawsze niższy od f0
+    assert fA == sorted(fA, reverse=True) and min(fA) > 1 and lA == sorted(lA)
+
+
+@wymaga_node
+def test_grzbiety_na_rysunku_zgodne_ze_wzorami_dopplera():
+    """Odstępy i chwile dotarcia narysowanych grzbietów dają długość fali i częstotliwość ze wzorów, także po hamowaniu."""
+    odstepy, wzory, okresy = js("doppler-dzwiek", """(() => {
+        const [r, T] = [fizyka.ruch(60, 10, 10), FALA.L0 / FALA.C];
+        const x = (t) => 150 + r.droga(t) * FALA.C / 340;
+        const g = (t) => grzbiety(t, T, x), L = FALA.L0;
+        const [a, b] = [g(0), g(14)];
+        const okres = (X, v) => { const t = 14, d = 1e-3; return d / (chwilaWyslania(t, X, x) - chwilaWyslania(t - d, X, x)); };
+        return [[a, b].flatMap(([p, q]) => [(q[0] + q[1] - p[0] - p[1]) / L, (p[0] - p[1] - q[0] + q[1]) / L]),
+            [fizyka.dlugosc(60, 340), fizyka.dlugosc(-60, 340), fizyka.dlugosc(10, 340), fizyka.dlugosc(-10, 340)],
+            [okres(604) - fizyka.dlugosc(10, 340), okres(36) - fizyka.dlugosc(-10, 340)]];
+    })()""")
+    assert odstepy == pytest.approx(wzory) and okresy == pytest.approx([0, 0], abs=1e-6)
+
+
+@wymaga_node
+def test_doppler_dla_sondy_zgodny_z_kluczem_cke():
+    """Maj 2023, zadanie 4: D (2,99925 GHz), λ = 0,10 m i λZ > λźr, v = 75 km/s."""
+    d = CKE["2023-maj-4-4"]["dane"]
+    df = CKE["2023-maj-4-2"]["dane"]["df"] * 1e3
+    lam, v, scisla, zmiana, iloraz = js("doppler-sonda", f"""[fizyka.dlugosc(3e9), fizyka.predkosc(3e9, {df}), fizyka.predkoscScisla(3e9, 3e9 - {df}),
+        fizyka.zmiana({d['f']}e9, {d['v']}e3), fizyka.iloraz({d['v']}e3 / 3e8)]""")
+    assert lam == pytest.approx(0.1) and v == pytest.approx(75e3) and scisla == pytest.approx(75e3, rel=2e-4)
+    assert zmiana == pytest.approx(df) and 3 * iloraz == pytest.approx(2.99925, abs=1e-6)
