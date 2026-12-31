@@ -15,7 +15,6 @@ const DROGA = 3; // droga walca w metrach
 const ZWOLNIENIE = 2;
 const PODLOZE = "#cfd8e3";
 const zeZnakiem = (x, miejsca = 1) => (+x.toFixed(miejsca) > 0 ? "+" : "") + liczba(+x.toFixed(miejsca) || 0, miejsca);
-const naZakres = ([, od, do_, krok], x) => +ogranicz(Math.round(x / krok) * krok, od, do_).toFixed(2);
 
 // Zadanie z maja 2024: siła przyłożona do osi. Widok „energia” pokazuje podział energii, a „przyspieszenie” siły i ruch.
 function ciagnietyZaOs(element, dane) {

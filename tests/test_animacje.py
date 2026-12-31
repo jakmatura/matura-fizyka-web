@@ -369,3 +369,28 @@ def test_walec_na_poziomie_zgodny_z_kluczami_cke():
     assert post / (post + obr) == pytest.approx(2 / 3) and a == pytest.approx(2) and T == pytest.approx(-10)
     assert A == pytest.approx(5) and B == pytest.approx(2.5 * 2**0.5) and C == pytest.approx(0, abs=1e-12)
     assert Tx == pytest.approx(g["F"] / 3) and all(abs(x) < 1e-9 for r in reszty for x in r)  # równania obu ruchów
+
+
+@wymaga_node
+def test_walec_na_stole_zgodny_z_kluczem_cke():
+    """Maj 2023, zadanie 3: odpowiedzi PPF oraz a = ⅖g dla równych mas."""
+    d = CKE["2023-maj-3-2"]["dane"]
+    a, ukl = js("walec-stol", f"""[fizyka.przyspieszenie({d['mw']}, {d['mc']}), [[1, 1], [2, 2], [0.5, 2], [2, 0.5]].map(([w, c]) =>
+        ({{ w, c, a: fizyka.przyspieszenie(w, c), ...fizyka.sily(w, c), E: fizyka.energie(w, c, 0.45) }}))]""")
+    assert a == pytest.approx(0.4 * 9.81) and ukl[1]["a"] == pytest.approx(a)
+    for u in ukl:
+        assert u["w"] * u["a"] == pytest.approx(u["F"] - u["T"]) and u["w"] * u["a"] / 2 == pytest.approx(u["T"])
+        assert u["c"] * u["a"] == pytest.approx(u["c"] * 9.81 - u["F"])
+        ciezarek, post, obr = u["E"]
+        assert post == pytest.approx(2 * obr) and ciezarek > 0  # drugie zdanie: P, trzecie: F
+        assert ciezarek + post + obr == pytest.approx(u["c"] * 9.81 * 0.45)
+
+
+@wymaga_node
+def test_bloczek_zgodny_z_kluczem_cke():
+    """Maj 2026, zadanie 3: w spoczynku F = mc·g (odpowiedź A), a dla a = ½g F = ½g(mc − ½mw)."""
+    d = CKE["2026-maj-3-2"]["dane"]
+    mc, mw = d["mc"], d["mw"]
+    spoczynek, F, Fn, a = js("walec-bloczek", f"""(F => [fizyka.sila({mc}, {mw}, 0), F, fizyka.napiecie({mc}, G / 2), fizyka.przyspieszenie({mc}, {mw}, F)])(fizyka.sila({mc}, {mw}, {d['p']} * G))""")
+    assert spoczynek == pytest.approx(mc * 9.81) and F == pytest.approx(9.81 / 2 * (mc - mw / 2))
+    assert a == pytest.approx(9.81 / 2) and mw / 2 * a == pytest.approx(Fn - F) and mc * a == pytest.approx(mc * 9.81 - Fn)

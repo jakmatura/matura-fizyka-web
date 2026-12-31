@@ -16,3 +16,6 @@ function ustawTarcze($, id, R, w, obrot) {
 const legendaBarw = (lista) => `<p class="podpis">${lista
   .map(([barwa, opis]) => `<span style="white-space:nowrap;margin-right:14px"><span style="display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:-2px;background:${barwa}"></span> ${opis}</span>`)
   .join(" ")}</p>`;
+
+// Wartość x zaokrąglona do kroku suwaka i ograniczona do jego zakresu.
+const naZakres = ([, od, do_, krok], x) => +ogranicz(Math.round(x / krok) * krok, od, do_).toFixed(2);

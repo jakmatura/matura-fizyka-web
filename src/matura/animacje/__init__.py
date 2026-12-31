@@ -90,6 +90,11 @@ CKE = {
     "2024-maj-2-2": {"nazwa": "walec-poziom", "dane": {"widok": "przyspieszenie", "F": 30, "m": 10, "w": 0}},
     "2024-grudzien-3-1": {"nazwa": "walec-poziom", "dane": {"widok": "punkty", "v": 2.5}},
     "2024-grudzien-3-2": {"nazwa": "walec-poziom", "dane": {"widok": "tarcie", "F": 30, "m": 10, "h": 1}},
+    # Maj 2023, 3 i maj 2026, 3: zadania są na symbolach; masy i promień są przykładowe, kąt 45° odczytany z rysunku.
+    "2023-maj-3-1": {"nazwa": "walec-stol", "dane": {"widok": "energia", "mw": 1, "mc": 1, "R": 6}},
+    "2023-maj-3-2": {"nazwa": "walec-stol", "dane": {"widok": "przyspieszenie", "mw": 1, "mc": 1, "R": 6}},
+    "2026-maj-3-1": {"nazwa": "walec-bloczek", "dane": {"widok": "rownowaga", "mc": 3, "mw": 2, "alfa": 45, "q": 1}},
+    "2026-maj-3-2": {"nazwa": "walec-bloczek", "dane": {"widok": "przyspieszenie", "mc": 4, "mw": 2, "alfa": 45, "p": 0.5}},
 }
 
 
