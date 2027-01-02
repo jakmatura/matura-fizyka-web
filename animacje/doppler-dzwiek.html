@@ -271,7 +271,7 @@ const legendaBarw = (lista) => `<p class="podpis">${lista
 
 // Twarde spacje między liczbą i jednostką w opisach pod rysunkiem.
 function sklejJednostki(element) {
-  for (const li of element.querySelectorAll(".wartosci li")) li.innerHTML = li.innerHTML.replace(/(\d) (?=(g|kg|cm|m|N)(?![a-ząćęłńóśźż]))/g, "$1\u00a0");
+  for (const li of element.querySelectorAll(".wartosci li")) li.innerHTML = li.innerHTML.replace(/(\d) (?=(g|kg|cm|m|N|s|Hz)(?![a-ząćęłńóśźż]))/g, "$1\u00a0");
 }
 
 // Wartość x zaokrąglona do kroku suwaka i ograniczona do jego zakresu.
