@@ -566,3 +566,26 @@ def test_bateria_zgodna_z_kluczem_cke():
         return [[b, a], fizyka.przecina(b, a, I, U, 0.3), fizyka.przecina(9.5, a, I, U, 0.3), fizyka.bateria(5, 7.5, 10, 6), fizyka.prad(9, 0.3, {d['R']})]; }})()""")
     assert all(tak) and not all(zle) and b == pytest.approx(9.116, abs=0.001) and a == pytest.approx(-0.3174, abs=0.001)
     assert r == pytest.approx(0.3) and E == pytest.approx(9) and prad == pytest.approx(5)
+
+
+@wymaga_node
+def test_ladunki_w_kwadracie_zgodne_z_kluczami_cke():
+    """Maj 2024, zadanie 6: 2kq/a² w stronę Q2. Maj 2026, zadanie 7: rysunek A i (√2 − ½)kQ/a²."""
+    wzor = """(nazwa, Q, lista, mnoznik) => fizyka.suma(lista.map((i) => fizyka.natezenie(Q[i], UKLADY[nazwa].Q[i], UKLADY[nazwa].punkt))).map((c) => c * mnoznik)"""
+    S, F, P = js("ladunki-kwadrat", f"""((w) => [w("srodek", {CKE['2024-maj-6']['dane']['Q']}, [0, 1, 2], 1), w("sila", {CKE['2026-maj-7-1']['dane']['Q']}, [0, 1], 1),
+        w("pole", {CKE['2026-maj-7-2']['dane']['Q']}, [0, 1, 2], 1)])({wzor})""")
+    assert S == pytest.approx([math.sqrt(2), -math.sqrt(2)]) and math.hypot(*S) == pytest.approx(2)  # w prawo i w dół, do Q2
+    assert F[0] < 0 < F[1] and abs(F[0]) > F[1]  # w lewo i trochę w górę
+    assert P[0] == pytest.approx(-P[1]) and P[0] > 0 and math.hypot(*P) == pytest.approx(math.sqrt(2) - 0.5)
+
+
+@wymaga_node
+def test_przyciagana_kulka_zgodna_z_kluczem_cke():
+    """Czerwiec 2024, zadanie 8: siła rośnie (A1), W = 20 μJ, v_B ≈ 0,089 m/s; ruch spełnia zasadę zachowania energii."""
+    FA, FB, W, v, r, pole, predkosc = js("ladunki-kulki", """(() => { const [rA, C, m] = [0.1, 2e-6, 0.005], n = 2000, h = 1e-4;
+        const r = [0, 0.5, 1, 1.4].map((t) => fizyka.polozenie(rA, t, C, m));
+        let pole = 0; for (let i = 0; i < n; i++) pole += fizyka.sila(0.05 + ((i + 0.5) * 0.05) / n, C) * (0.05 / n);
+        return [fizyka.sila(0.1, C), fizyka.sila(0.05, C), fizyka.praca(rA, 0.05, C), fizyka.predkosc(rA, 0.05, C, m), r, pole,
+            (fizyka.polozenie(rA, 1 - h, C, m) - fizyka.polozenie(rA, 1 + h, C, m)) / (2 * h) - fizyka.predkosc(rA, r[2], C, m)]; })()""")
+    assert FA == pytest.approx(2e-4) and FB == pytest.approx(8e-4) and W == pytest.approx(20e-6) and pole == pytest.approx(W, rel=1e-4)
+    assert round(v, 3) == 0.089 and r == sorted(r, reverse=True) and r[0] == pytest.approx(0.1) and predkosc == pytest.approx(0, abs=1e-5)

@@ -147,6 +147,12 @@ CKE = {
     "2024-maj-7-3": {"nazwa": "obwod-oporniki", "dane": {"widok": "iloraz", "U": 6, "R": 10}},
     "2024-czerwiec-9-1": {"nazwa": "obwod-bateria", "dane": {"widok": "prosta", **_POMIARY}},
     "2024-czerwiec-9-2": {"nazwa": "obwod-bateria", "dane": {"widok": "bateria", **_POMIARY, "I1": 5, "U1": 7.5, "I2": 10, "U2": 6, "R": 1.5}},
+    # Elektrostatyka. Ładunki w jednostkach q albo Q. Czerwiec 2024: C = F·r², z punktu A wykresu 2·10⁻⁴ N · (0,1 m)²; masa w g.
+    "2024-maj-6": {"nazwa": "ladunki-kwadrat", "dane": {"widok": "srodek", "Q": [-2, -1, -2]}},
+    "2026-maj-7-1": {"nazwa": "ladunki-kwadrat", "dane": {"widok": "sila", "Q": [1, -1, 1]}},
+    "2026-maj-7-2": {"nazwa": "ladunki-kwadrat", "dane": {"widok": "pole", "Q": [1, -1, 1]}},
+    "2024-czerwiec-8-1": {"nazwa": "ladunki-kulki", "dane": {"widok": "przyspieszenie", "C": 2e-6, "m": 5, "rA": 0.1, "rB": 0.05}},
+    "2024-czerwiec-8-2": {"nazwa": "ladunki-kulki", "dane": {"widok": "predkosc", "C": 2e-6, "m": 5, "rA": 0.1, "rB": 0.05}},
 }
 
 
@@ -158,6 +164,7 @@ _GRUPY = {
     "drgania": ["wspolne-wykres", "wspolne-orbita", "wspolne-walec", "wspolne-drgania"],
     "magnes": ["wspolne-wykres", "wspolne-orbita", "wspolne-walec", "wspolne-drgania", "wspolne-magnes"],
     "obwod": ["wspolne-wykres", "wspolne-orbita", "wspolne-walec", "wspolne-drgania", "wspolne-magnes", "wspolne-obwod"],
+    "ladunki": ["wspolne-wykres", "wspolne-orbita", "wspolne-walec", "wspolne-drgania", "wspolne-magnes"],
     "belka": ["wspolne-wykres", "wspolne-orbita", "wspolne-walec"],
     "walec": ["wspolne-wykres", "wspolne-orbita", "wspolne-walec"],  # z orbit bierze rysowanie wektorów
 }
