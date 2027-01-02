@@ -22,6 +22,7 @@ _CHIRON = {"cialo": "Chiron", "rP": 8.5, "rA": 18.9}
 _R = {"cialo": "R", "rP": 0.81, "PA": 5.62}
 
 _PRETY = {"B": 0.2, "d": 0.4, "v": 1.5, "R1": 3, "R2": 6}
+_POMIARY = {"I": [1.5, 4, 6, 8.5, 10.5], "U": [8.8, 7.6, 7.3, 6.3, 5.9], "dU": 0.3}
 _KLOCKI = {"aA": 2, "aB": 4, "ro": 1, "mC": 56, "m": 92, "M": 98, "h": 15}
 
 # Animacje do zadań CKE: dane przepisane ręcznie z arkusza, wyniki sprawdzane w testach z zasadami oceniania.
@@ -136,6 +137,16 @@ CKE = {
     "2024-grudzien-6-3": {"nazwa": "magnes-pradnica", "dane": {"widok": "skuteczne", "w": 100, "U": 24, "w2": 120}},
     "2025-maj-8": {"nazwa": "magnes-przewodnik", "dane": {"B1": 8, "r": 4}},
     "2026-maj-9": {"nazwa": "magnes-elektron", "dane": {"B": 1.7, "v1": 2, "v2": 5}},
+    # Obwody. Maj 2023: krzywa R/R0 odczytana z rysunku, T to przykładowy punkt odczytu z klucza. Maj 2024: zadanie jest na symbolach,
+    # więc U i R są przykładowe. Czerwiec 2024, 9.2: opór R przykładowy, daje punkt P1.
+    "2023-maj-8-1": {"nazwa": "obwod-zarowka", "dane": {"widok": "alfa", "R0": 65, "T": 900}},
+    "2023-maj-8-2": {"nazwa": "obwod-zarowka", "dane": {"widok": "temperatura", "R0": 65, "P": 60, "U": 230}},
+    "2023-maj-8-3": {"nazwa": "obwod-zarowka", "dane": {"widok": "dlugosc", "R0": 65, "d": 30, "ro": 5.6e-8}},
+    "2024-maj-7-1": {"nazwa": "obwod-oporniki", "dane": {"widok": "zdania", "U": 6, "R": 10}},
+    "2024-maj-7-2": {"nazwa": "obwod-oporniki", "dane": {"widok": "moc", "U": 6, "R": 10}},
+    "2024-maj-7-3": {"nazwa": "obwod-oporniki", "dane": {"widok": "iloraz", "U": 6, "R": 10}},
+    "2024-czerwiec-9-1": {"nazwa": "obwod-bateria", "dane": {"widok": "prosta", **_POMIARY}},
+    "2024-czerwiec-9-2": {"nazwa": "obwod-bateria", "dane": {"widok": "bateria", **_POMIARY, "I1": 5, "U1": 7.5, "I2": 10, "U2": 6, "R": 1.5}},
 }
 
 
@@ -146,6 +157,7 @@ _GRUPY = {
     "doppler": ["wspolne-wykres", "wspolne-orbita", "wspolne-walec", "wspolne-doppler"],
     "drgania": ["wspolne-wykres", "wspolne-orbita", "wspolne-walec", "wspolne-drgania"],
     "magnes": ["wspolne-wykres", "wspolne-orbita", "wspolne-walec", "wspolne-drgania", "wspolne-magnes"],
+    "obwod": ["wspolne-wykres", "wspolne-orbita", "wspolne-walec", "wspolne-drgania", "wspolne-magnes", "wspolne-obwod"],
     "belka": ["wspolne-wykres", "wspolne-orbita", "wspolne-walec"],
     "walec": ["wspolne-wykres", "wspolne-orbita", "wspolne-walec"],  # z orbit bierze rysowanie wektorów
 }

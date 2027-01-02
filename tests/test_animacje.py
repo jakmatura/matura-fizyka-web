@@ -536,3 +536,33 @@ def test_pole_przewodnika_i_okres_elektronu_zgodne_z_kluczami_cke():
     assert b == 2 and k1 == pytest.approx([-1, 0]) and k2 == pytest.approx([0, -1])
     T, r = js("magnes-elektron", "[fizyka.okres(1.7), fizyka.promien(5, 1.7)]")
     assert T == pytest.approx(2.10e-8, abs=5e-11) and 2 * math.pi * r / 100 / 5e6 == pytest.approx(T)
+
+
+@wymaga_node
+def test_zarowka_zgodna_z_kluczem_cke():
+    """Maj 2023, zadanie 8: α ≈ 0,005 1/K, T od 2500 K do 2650 K, l ≈ 0,82 m."""
+    d = CKE["2023-maj-8-3"]["dane"]
+    alfy, R, T, l, krzywa = js("obwod-zarowka", f"""[[600, 900, 1000].map((T) => fizyka.alfa(fizyka.krzywa(T), T)), fizyka.opor(230, 60), fizyka.temperatura(fizyka.opor(230, 60) / 65),
+        fizyka.dlugosc({d['R0']}, {d['d']}, {d['ro']}), [300, 1000, 2000, 3600].map((T) => fizyka.krzywa(T))]""")
+    assert [round(a, 3) for a in alfy] == [0.005] * 3 and R == pytest.approx(882, abs=0.5)
+    assert 2500 <= T <= 2650 and round(T, -1) == 2570 and l == pytest.approx(0.82, abs=0.005)
+    assert krzywa == pytest.approx([1, 4.4, 10, 20.3], abs=0.1)  # punkty odczytane z rysunku w arkuszu
+
+
+@wymaga_node
+def test_oporniki_zgodne_z_kluczem_cke():
+    """Maj 2024, zadanie 7: FPP, C1, I_A2/I_A1 = 2/3 dla dowolnych U i R."""
+    for U, R in [(6, 10), (12, 5), (3, 20)]:
+        przed, po = js("obwod-oporniki", f"[fizyka.prady({U}, {R}, {R}, {R}), fizyka.prady({U}, {R}, {R}, {R}, true)]")
+        assert przed["gora"] < przed["A"] and przed["gora"] < przed["dolna"]
+        assert przed["dolna"] == po["dolna"] and po["A"] / przed["A"] == pytest.approx(2 / 3)
+
+
+@wymaga_node
+def test_bateria_zgodna_z_kluczem_cke():
+    """Czerwiec 2024, zadanie 9: najlepsza prosta przecina wszystkie odcinki niepewności, r = 0,3 Ω, SEM = 9,0 V."""
+    d = CKE["2024-czerwiec-9-2"]["dane"]
+    (b, a), tak, zle, (r, E), prad = js("obwod-bateria", f"""(() => {{ const [I, U] = [{d['I']}, {d['U']}], [b, a] = fizyka.dopasowanie(I, U);
+        return [[b, a], fizyka.przecina(b, a, I, U, 0.3), fizyka.przecina(9.5, a, I, U, 0.3), fizyka.bateria(5, 7.5, 10, 6), fizyka.prad(9, 0.3, {d['R']})]; }})()""")
+    assert all(tak) and not all(zle) and b == pytest.approx(9.116, abs=0.001) and a == pytest.approx(-0.3174, abs=0.001)
+    assert r == pytest.approx(0.3) and E == pytest.approx(9) and prad == pytest.approx(5)
