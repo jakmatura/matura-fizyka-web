@@ -111,6 +111,16 @@ CKE = {
     "2024-maj-4-1": {"nazwa": "doppler-dzwiek", "dane": {"widok": "zdania", "vd": 340, "v0": 60, "v1": 10}},
     "2024-maj-4-2": {"nazwa": "doppler-dzwiek", "dane": {"widok": "predkosc", "vd": 340, "v0": 30.9}},
     "2024-czerwiec-5": {"nazwa": "doppler-dzwiek", "dane": {"widok": "glosnik", "vd": 340, "v0": 60, "v1": 10}},
+    # Drgania. Czerwiec 2023, 4.2: masa i k przykładowe, dają x = 7,8 cm i T = 0,56 s. Maj 2024, 3.2: położenie punktu P
+    # (w częściach A) odczytane z rysunku. Maj 2024 i czerwiec 2024: największa wartość i okres odczytane z wykresów.
+    "2023-czerwiec-4-1": {"nazwa": "drgania-pomiar", "dane": {"widok": "liczba", "tn": 11.2, "T": 0.56}},
+    "2023-czerwiec-4-2": {"nazwa": "drgania-pomiar", "dane": {"widok": "g", "m": 100, "k": 12.6}},
+    "2024-maj-3-1": {"nazwa": "drgania-wykres", "dane": {"widok": "zdania", "v": 0.6, "T": 0.4, "m": 100}},
+    "2024-maj-3-2": {"nazwa": "drgania-wykres", "dane": {"widok": "sily", "v": 0.6, "T": 0.4, "m": 100, "p": -0.69}},
+    "2024-maj-3-3": {"nazwa": "drgania-wykres", "dane": {"widok": "sila", "v": 0.6, "T": 0.4, "m": 100}},
+    "2024-czerwiec-3-1": {"nazwa": "drgania-cialo", "dane": {"widok": "zdania", "a": 0.25, "T": 3.2, "m": 0.1}},
+    "2024-czerwiec-3-2": {"nazwa": "drgania-cialo", "dane": {"widok": "liczby", "a": 0.25, "T": 3.2, "m": 0.1}},
+    "2024-czerwiec-3-3": {"nazwa": "drgania-cialo", "dane": {"widok": "predkosc", "a": 0.25, "T": 3.2, "m": 0.1}},
 }
 
 
@@ -119,6 +129,7 @@ _GRUPY = {
     "gaz": ["wspolne-wykres", "wspolne-gaz"],
     "orbita": ["wspolne-wykres", "wspolne-orbita"],
     "doppler": ["wspolne-wykres", "wspolne-orbita", "wspolne-walec", "wspolne-doppler"],
+    "drgania": ["wspolne-wykres", "wspolne-orbita", "wspolne-walec", "wspolne-drgania"],
     "belka": ["wspolne-wykres", "wspolne-orbita", "wspolne-walec"],
     "walec": ["wspolne-wykres", "wspolne-orbita", "wspolne-walec"],  # z orbit bierze rysowanie wektorów
 }

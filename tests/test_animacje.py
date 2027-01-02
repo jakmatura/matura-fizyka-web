@@ -454,3 +454,45 @@ def test_doppler_dla_sondy_zgodny_z_kluczem_cke():
         fizyka.zmiana({d['f']}e9, {d['v']}e3), fizyka.iloraz({d['v']}e3 / 3e8)]""")
     assert lam == pytest.approx(0.1) and v == pytest.approx(75e3) and scisla == pytest.approx(75e3, rel=2e-4)
     assert zmiana == pytest.approx(df) and 3 * iloraz == pytest.approx(2.99925, abs=1e-6)
+
+
+@wymaga_node
+def test_drgania_pomiar_g_zgodny_z_kluczem_cke():
+    """Czerwiec 2023, zadanie 4: n = 20 i g ≈ 9,8 m/s²; wynik nie zależy od masy ani od sprężyny."""
+    d, e = CKE["2023-czerwiec-4-1"]["dane"], CKE["2023-czerwiec-4-2"]["dane"]
+    n, pelne, g, x, T, inne = js("drgania-pomiar", f"""[fizyka.liczbaDrgan({d['tn']}, {d['T']}), fizyka.pelne({d['tn']}, {d['T']}), fizyka.przyspieszenie(7.8, 0.56),
+        fizyka.wydluzenie({e['m']}, {e['k']}, 9.82), fizyka.okres({e['m']}, {e['k']}),
+        [[50, 20, 9.82], [150, 10, 9.82], [100, 12.6, 1.6]].map(([m, k, g]) => fizyka.przyspieszenie(fizyka.wydluzenie(m, k, g), fizyka.okres(m, k)) / g)]""")
+    assert n == pytest.approx(20) and pelne == 20 and g == pytest.approx(9.8, abs=0.05)
+    assert round(x, 1) == 7.8 and round(T, 2) == 0.56 and inne == pytest.approx([1, 1, 1])
+
+
+@wymaga_node
+def test_drgania_ciezarka_zgodne_z_kluczem_cke():
+    """Maj 2024, zadanie 3: FPP, Fs > Fg w punkcie P, 1,92 N w najniższym położeniu."""
+    d = CKE["2024-maj-3-3"]["dane"]
+    p = CKE["2024-maj-3-2"]["dane"]["p"]
+    v, a, sily, bilans = js("drgania-wykres", f"""(() => {{
+        const [v, T, m] = [{d['v']}, {d['T']}, {d['m']}], A = -fizyka.wychylenie(0, v, T);
+        const t = [0.1, 0.2, 0.3, 0.4, 0.5];
+        return [t.map((x) => fizyka.predkosc(x, v, T)), t.map((x) => fizyka.przyspieszenie(x, v, T)), [-A, {p} * A, 0].map((y) => fizyka.sprezystosc(y, m, T)),
+            [0.03, 0.17, 0.29].map((x) => fizyka.sprezystosc(fizyka.wychylenie(x, v, T), m, T) - m / 1000 * (G + fizyka.przyspieszenie(x, v, T)))];
+    }})()""")
+    assert abs(a[1]) > 9 and abs(v[0]) == pytest.approx(abs(v[2])) and abs(a[3]) > abs(a[4]) + 9
+    assert sily[0] == pytest.approx(1.92, abs=0.005) and sily[1] > 0.981 and sily[2] == pytest.approx(0.981)
+    assert bilans == pytest.approx([0, 0, 0], abs=1e-9)  # II zasada dynamiki w dowolnej chwili
+
+
+@wymaga_node
+def test_drgania_ciala_zgodne_z_kluczem_cke():
+    """Czerwiec 2024, zadanie 3: FFP, 0,025 N, 0,3125 Hz, 0,13 m/s."""
+    d = CKE["2024-czerwiec-3-2"]["dane"]
+    F, f, v08, v, x, a, pochodne = js("drgania-cialo", f"""(() => {{
+        const [a, T, m] = [{d['a']}, {d['T']}, {d['m']}], t = [2.4, 2.6, 2.8, 3, 3.2], h = 1e-4;
+        const w = (f) => t.map((c) => Math.abs(f(c, a, T)));
+        return [fizyka.silaMax(m, a), fizyka.czestotliwosc(T), fizyka.predkosc(0.8, a, T), w(fizyka.predkosc), w(fizyka.wychylenie), w(fizyka.przyspieszenie),
+            t.flatMap((c) => [(fizyka.wychylenie(c + h, a, T) - fizyka.wychylenie(c - h, a, T)) / (2 * h) - fizyka.predkosc(c, a, T), (fizyka.predkosc(c + h, a, T) - fizyka.predkosc(c - h, a, T)) / (2 * h) - fizyka.przyspieszenie(c, a, T)])];
+    }})()""")
+    assert F == pytest.approx(0.025) and f == pytest.approx(0.3125) and round(v08, 2) == 0.13
+    assert v == sorted(v, reverse=True) and x == sorted(x) and a == sorted(a)
+    assert pochodne == pytest.approx([0] * 10, abs=1e-7)
