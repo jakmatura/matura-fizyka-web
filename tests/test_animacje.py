@@ -589,3 +589,40 @@ def test_przyciagana_kulka_zgodna_z_kluczem_cke():
             (fizyka.polozenie(rA, 1 - h, C, m) - fizyka.polozenie(rA, 1 + h, C, m)) / (2 * h) - fizyka.predkosc(rA, r[2], C, m)]; })()""")
     assert FA == pytest.approx(2e-4) and FB == pytest.approx(8e-4) and W == pytest.approx(20e-6) and pole == pytest.approx(W, rel=1e-4)
     assert round(v, 3) == 0.089 and r == sorted(r, reverse=True) and r[0] == pytest.approx(0.1) and predkosc == pytest.approx(0, abs=1e-5)
+
+
+@wymaga_node
+def test_swiatlo_w_krazku_zgodne_z_kluczem_cke():
+    """Maj 2023, zadanie 9: γpad = β < γzał = α, a v ≈ 1,8 · 10⁸ m/s niezależnie od kąta padania."""
+    o, wyjscie, v = js("swiatlo-krazek", """[fizyka.odcinki(60 * RAD, 1.625, 9), [30, 60, 75].map((a) => fizyka.wyjscie(fizyka.zalamanie(a * RAD, 1.625), 1.625) / RAD),
+        [30, 60, 75].map((a) => { const o = fizyka.odcinki(a * RAD, 1.625, 9); return fizyka.predkosc(o.BC, o.BD); })]""")
+    assert [round(o[k], 1) for k in ("AC", "BC", "BD")] == [4.5, 7.8, 4.8] and o["AD"] == pytest.approx(7.7, abs=0.15)
+    assert wyjscie == pytest.approx([30, 60, 75]) and v == pytest.approx([v[0]] * 3) and round(v[0], 1) == 1.8
+
+
+@wymaga_node
+def test_kula_i_polaryzatory_zgodne_z_kluczami_cke():
+    """Maj 2026, zadanie 8: φ = 83,6°, B2. Maj 2025, zadanie 9: PPP dla 45°."""
+    k, w, czesci, calk = js("swiatlo-kula", "[fizyka.graniczny(1.5, 1) / RAD, fizyka.graniczny(1.5, 1.33) / RAD, [fizyka.czesc(1.5, 1), fizyka.czesc(1.5, 1.33)], Number.isNaN(fizyka.zalamanie(42 * RAD, 1.5, 1))]")
+    assert 2 * k == pytest.approx(83.6, abs=0.05) and w > k and czesci[1] > czesci[0] and calk
+    assert czesci[0] == pytest.approx((1 - math.cos(math.radians(2 * k))) / 2)
+    E2, (I, I1, I2) = js("swiatlo-polaryzator", "[fizyka.amplituda(45 * RAD), fizyka.natezenia(45 * RAD)]")
+    assert 1 / E2 == pytest.approx(math.sqrt(2)) and I1 == pytest.approx(2 * I2) and I == pytest.approx(4 * I2)
+
+
+@wymaga_node
+def test_fala_na_granicy_zgodna_z_kluczami_cke():
+    """Maj 2025, zadanie 3: A3 i rysunek C (13,6°). Maj 2026, zadanie 4.4: fala skręca do prostopadłej, λ1/λ2 = 2."""
+    l1, l2, g, calk, b = js("fala-granica", "[fizyka.dlugosc(340, 40), fizyka.dlugosc(1450, 40), fizyka.graniczny(340, 1450) / RAD, Number.isNaN(fizyka.zalamanie(45 * RAD, 340, 1450)), fizyka.zalamanie(45 * RAD, 2, 1) / RAD]")
+    assert l2 > l1 and g == pytest.approx(13.6, abs=0.05) and calk
+    assert b < 45 and math.sin(math.radians(b)) == pytest.approx(math.sin(math.radians(45)) / 2)
+
+
+@wymaga_node
+def test_glosniki_i_fala_plaska_zgodne_z_kluczami_cke():
+    """Maj 2025, zadanie 4: 3,2 · 10⁻⁵ W/m², osłabienie. Maj 2026, zadanie 4: 1,3 · 10⁵ Hz; za wąską szczeliną półokręgi co λ."""
+    I, l, x, a = js("fala-glosniki", "(() => { const l = fizyka.dlugosc(340, 850), x = fizyka.roznica(10.5, 11.5, l); return [fizyka.natezenie(40, 10), l, x, fizyka.amplituda(x)]; })()")
+    assert I == pytest.approx(31.8, abs=0.05) and l == pytest.approx(0.4) and x == pytest.approx(2.5) and a == pytest.approx(0, abs=1e-9)
+    f, waska, szeroka, odstep = js("fala-plaska", """(() => { const m = (x, y, d) => Math.hypot(...fizyka.zaSzczelina(x, y, d)), q = (x) => Math.atan2(...fizyka.zaSzczelina(x, 0, 0.3).reverse());
+        const bok = (d) => m(5 * Math.cos(1), 5 * Math.sin(1), d) / m(5, 0, d); return [fizyka.czestotliwosc(0.07, 9), bok(0.3), bok(6), Math.cos(q(4) - q(3))]; })()""")
+    assert f == pytest.approx(1.29e5, rel=0.005) and waska > 0.5 and szeroka < 0.25 and odstep == pytest.approx(1, abs=1e-3)

@@ -153,6 +153,22 @@ CKE = {
     "2026-maj-7-2": {"nazwa": "ladunki-kwadrat", "dane": {"widok": "pole", "Q": [1, -1, 1]}},
     "2024-czerwiec-8-1": {"nazwa": "ladunki-kulki", "dane": {"widok": "przyspieszenie", "C": 2e-6, "m": 5, "rA": 0.1, "rB": 0.05}},
     "2024-czerwiec-8-2": {"nazwa": "ladunki-kulki", "dane": {"widok": "predkosc", "C": 2e-6, "m": 5, "rA": 0.1, "rB": 0.05}},
+    # Fale i światło. Maj 2023: n = |BC|/|BD| z długości podanych w zadaniu. Maj 2025, 3.1: częstotliwość przykładowa. Maj 2025, 9.1: kąt
+    # odczytany z rysunku. Maj 2026, 4: N to liczba odstępów między a i b na rysunku, d i l w częściach długości fali z rysunku.
+    "2023-maj-9-1": {"nazwa": "swiatlo-krazek", "dane": {"widok": "odbicie", "alfa": 60, "n": 1.625, "d": 9}},
+    "2023-maj-9-2": {"nazwa": "swiatlo-krazek", "dane": {"widok": "predkosc", "alfa": 60, "n": 1.625, "d": 9}},
+    "2025-maj-3-1": {"nazwa": "fala-granica", "dane": {"widok": "dlugosc", "v1": 340, "v2": 1450, "f": 40}},
+    "2025-maj-3-2": {"nazwa": "fala-granica", "dane": {"widok": "bieg", "v1": 340, "v2": 1450, "kat": 45}},
+    "2025-maj-4-1": {"nazwa": "fala-glosniki", "dane": {"widok": "natezenie", "P": 40, "r": 10}},
+    "2025-maj-4-2": {"nazwa": "fala-glosniki", "dane": {"widok": "interferencja", "r1": 10.5, "r2": 11.5, "f": 850, "v": 340}},
+    "2025-maj-9-1": {"nazwa": "swiatlo-polaryzator", "dane": {"widok": "wektor", "alfa": 53}},
+    "2025-maj-9-2": {"nazwa": "swiatlo-polaryzator", "dane": {"widok": "zaleznosci", "alfa": 45}},
+    "2026-maj-4-1": {"nazwa": "fala-plaska", "dane": {"widok": "czestotliwosc", "dt": 0.07, "N": 9}},
+    "2026-maj-4-2": {"nazwa": "fala-plaska", "dane": {"widok": "natezenie", "x": 0.5}},
+    "2026-maj-4-3": {"nazwa": "fala-plaska", "dane": {"widok": "szczelina", "d": 0.3, "l": 1}},
+    "2026-maj-4-4": {"nazwa": "fala-granica", "dane": {"widok": "powierzchnie", "kat": 45, "k": 2}},
+    "2026-maj-8-1": {"nazwa": "swiatlo-kula", "dane": {"widok": "kat", "kat": 30, "nsz": 1.5}},
+    "2026-maj-8-2": {"nazwa": "swiatlo-kula", "dane": {"widok": "woda", "kat": 50, "nsz": 1.5, "no": 1.33}},
 }
 
 
@@ -165,6 +181,8 @@ _GRUPY = {
     "magnes": ["wspolne-wykres", "wspolne-orbita", "wspolne-walec", "wspolne-drgania", "wspolne-magnes"],
     "obwod": ["wspolne-wykres", "wspolne-orbita", "wspolne-walec", "wspolne-drgania", "wspolne-magnes", "wspolne-obwod"],
     "ladunki": ["wspolne-wykres", "wspolne-orbita", "wspolne-walec", "wspolne-drgania", "wspolne-magnes"],
+    "fala": ["wspolne-wykres", "wspolne-orbita", "wspolne-walec", "wspolne-drgania", "wspolne-magnes", "wspolne-fale"],
+    "swiatlo": ["wspolne-wykres", "wspolne-orbita", "wspolne-walec", "wspolne-drgania", "wspolne-magnes", "wspolne-fale"],
     "belka": ["wspolne-wykres", "wspolne-orbita", "wspolne-walec"],
     "walec": ["wspolne-wykres", "wspolne-orbita", "wspolne-walec"],  # z orbit bierze rysowanie wektorów
 }
