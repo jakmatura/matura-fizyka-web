@@ -496,3 +496,43 @@ def test_drgania_ciala_zgodne_z_kluczem_cke():
     assert F == pytest.approx(0.025) and f == pytest.approx(0.3125) and round(v08, 2) == 0.13
     assert v == sorted(v, reverse=True) and x == sorted(x) and a == sorted(a)
     assert pochodne == pytest.approx([0] * 10, abs=1e-7)
+
+
+@wymaga_node
+def test_poprzeczka_w_polu_zgodna_z_kluczem_cke():
+    """Czerwiec 2023, zadanie 5: U = 0,12 V, P = 7,2 mW, a prędkość ustala się na 1,5 m/s, gdy siły się równoważą."""
+    U, P, R, F, vk, v, droga = js("magnes-poprzeczka", """(() => { const R = fizyka.opor(3, 6), F = fizyka.sila(0.2, 0.4, 1.5, R);
+        return [fizyka.napiecie(0.2, 0.4, 1.5), fizyka.moc(0.2, 0.4, 1.5, 3, 6), R, F, fizyka.predkoscKoncowa(F, 0.2, 0.4, R), fizyka.ruch(30, 1.5, 1.5)[0],
+            (fizyka.ruch(2.001, 1.5, 1.5)[1] - fizyka.ruch(1.999, 1.5, 1.5)[1]) / 0.002 - fizyka.ruch(2, 1.5, 1.5)[0]]; })()""")
+    assert U == pytest.approx(0.12) and P == pytest.approx(7.2e-3) and R == pytest.approx(2)
+    assert vk == pytest.approx(1.5) and v == pytest.approx(1.5) and F * 1.5 == pytest.approx(P) and droga == pytest.approx(0, abs=1e-6)
+
+
+@wymaga_node
+def test_proton_na_polokregach_zgodny_z_kluczem_cke():
+    """Maj 2023, zadanie 7: PFF, prędkość stała tylko dla siły prostopadłej, B_CD = 0,6 T, tor kończy się w punkcie D."""
+    B, konce, dosrodkowa, v90, v60, v120, okrag = js("magnes-proton", """(() => { const t = fizyka.tor(1, 1);
+        return [PROMIENIE.map((_, i) => fizyka.indukcja(i, 0.2)), t.map((l) => l.x0 + 2 * l.s * l.r),
+            t.flatMap((l) => [0.3, 1.5, 2.8].map((f) => { const p = fizyka.punkt(l, f); return [p.v[1] - p.n[0], -p.v[0] - p.n[1]]; })).flat(),
+            ...[90, 60, 120].map((k) => fizyka.pchanie(k * RAD, Math.PI / 2)[3]), fizyka.pchanie(90 * RAD, Math.PI / 2).slice(0, 2)]; })()""")
+    assert B == pytest.approx([0.2, 0.24, 0.3, 0.4, 0.6]) and konce == pytest.approx([3, -2, 2, -1, 1])
+    assert dosrodkowa == pytest.approx([0] * 30, abs=1e-12)  # q·v × B dla pola przed płaszczyznę wskazuje środek
+    assert v90 == pytest.approx(1) and v60 > 1.5 and v120 < 0.5 and okrag == pytest.approx([1, 1], abs=1e-4)
+
+
+@wymaga_node
+def test_pradnica_zgodna_z_kluczem_cke():
+    """Grudzień 2024, zadanie 6: prąd od A do B, I_max = 3,4 A, T = 0,02 s, I(0) = I_max, 28,8 V."""
+    Im, T, I0, U, zwroty = js("magnes-pradnica", """[fizyka.amplituda(24) / 10, fizyka.okres(100), fizyka.chwilowe(3.4, 100, 0), fizyka.skuteczne(24, 100, 120),
+        [fizyka.zwrot(0, 1, 1), fizyka.zwrot(Math.PI / 2, 1, 1), fizyka.zwrot(Math.PI, 1, 1), fizyka.zwrot(0, -1, 1), fizyka.zwrot(0, -1, -1)]]""")
+    assert round(Im, 1) == 3.4 and T == pytest.approx(0.02) and I0 == pytest.approx(3.4) and U == pytest.approx(28.8)
+    assert zwroty == [1, 0, -1, -1, 1]
+
+
+@wymaga_node
+def test_pole_przewodnika_i_okres_elektronu_zgodne_z_kluczami_cke():
+    """Maj 2025, zadanie 8: prąd za płaszczyznę, B2 w dół, 2 kratki. Maj 2026, zadanie 9: T = 2,10 · 10⁻⁸ s."""
+    b, k1, k2 = js("magnes-przewodnik", "[fizyka.indukcja(8, 4), fizyka.kierunek(0, -1, -1), fizyka.kierunek(1, 0, -1)]")
+    assert b == 2 and k1 == pytest.approx([-1, 0]) and k2 == pytest.approx([0, -1])
+    T, r = js("magnes-elektron", "[fizyka.okres(1.7), fizyka.promien(5, 1.7)]")
+    assert T == pytest.approx(2.10e-8, abs=5e-11) and 2 * math.pi * r / 100 / 5e6 == pytest.approx(T)

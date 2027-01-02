@@ -21,6 +21,7 @@ _S2 = {"cialo": "S2", "rP": 120, "rA": 1820, "T": 16}
 _CHIRON = {"cialo": "Chiron", "rP": 8.5, "rA": 18.9}
 _R = {"cialo": "R", "rP": 0.81, "PA": 5.62}
 
+_PRETY = {"B": 0.2, "d": 0.4, "v": 1.5, "R1": 3, "R2": 6}
 _KLOCKI = {"aA": 2, "aB": 4, "ro": 1, "mC": 56, "m": 92, "M": 98, "h": 15}
 
 # Animacje do zadań CKE: dane przepisane ręcznie z arkusza, wyniki sprawdzane w testach z zasadami oceniania.
@@ -121,6 +122,20 @@ CKE = {
     "2024-czerwiec-3-1": {"nazwa": "drgania-cialo", "dane": {"widok": "zdania", "a": 0.25, "T": 3.2, "m": 0.1}},
     "2024-czerwiec-3-2": {"nazwa": "drgania-cialo", "dane": {"widok": "liczby", "a": 0.25, "T": 3.2, "m": 0.1}},
     "2024-czerwiec-3-3": {"nazwa": "drgania-cialo", "dane": {"widok": "predkosc", "a": 0.25, "T": 3.2, "m": 0.1}},
+    # Magnetyzm. Grudzień 2024: ``w`` to prędkość kątowa w π rad/s. Maj 2025: długość wektora B1 (8 kratek) odczytana z rysunku,
+    # r w jednostkach r1. Maj 2026: prędkości elektronów (10⁶ m/s) przykładowe, bo okres od nich nie zależy.
+    "2023-czerwiec-5-1": {"nazwa": "magnes-poprzeczka", "dane": {"widok": "rozped", **_PRETY}},
+    "2023-czerwiec-5-2": {"nazwa": "magnes-poprzeczka", "dane": {"widok": "zdania", **_PRETY}},
+    "2023-czerwiec-5-3": {"nazwa": "magnes-poprzeczka", "dane": {"widok": "kierunki", **_PRETY}},
+    "2023-czerwiec-5-4": {"nazwa": "magnes-poprzeczka", "dane": {"widok": "moc", **_PRETY}},
+    "2023-maj-7-1": {"nazwa": "magnes-proton", "dane": {"widok": "zdania"}},
+    "2023-maj-7-2": {"nazwa": "magnes-proton", "dane": {"widok": "praca"}},
+    "2023-maj-7-3": {"nazwa": "magnes-proton", "dane": {"widok": "indukcja", "B": 0.2, "AD": 1}},
+    "2024-grudzien-6-1": {"nazwa": "magnes-pradnica", "dane": {"widok": "kierunek", "w": 100}},
+    "2024-grudzien-6-2": {"nazwa": "magnes-pradnica", "dane": {"widok": "wykres", "w": 100, "U": 24, "R": 10}},
+    "2024-grudzien-6-3": {"nazwa": "magnes-pradnica", "dane": {"widok": "skuteczne", "w": 100, "U": 24, "w2": 120}},
+    "2025-maj-8": {"nazwa": "magnes-przewodnik", "dane": {"B1": 8, "r": 4}},
+    "2026-maj-9": {"nazwa": "magnes-elektron", "dane": {"B": 1.7, "v1": 2, "v2": 5}},
 }
 
 
@@ -130,6 +145,7 @@ _GRUPY = {
     "orbita": ["wspolne-wykres", "wspolne-orbita"],
     "doppler": ["wspolne-wykres", "wspolne-orbita", "wspolne-walec", "wspolne-doppler"],
     "drgania": ["wspolne-wykres", "wspolne-orbita", "wspolne-walec", "wspolne-drgania"],
+    "magnes": ["wspolne-wykres", "wspolne-orbita", "wspolne-walec", "wspolne-drgania", "wspolne-magnes"],
     "belka": ["wspolne-wykres", "wspolne-orbita", "wspolne-walec"],
     "walec": ["wspolne-wykres", "wspolne-orbita", "wspolne-walec"],  # z orbit bierze rysowanie wektorów
 }
