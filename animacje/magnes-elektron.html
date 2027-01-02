@@ -1,0 +1,424 @@
+<!DOCTYPE html><html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,indexifembedded"><style>:root { color-scheme: light; --tusz: #1d2733; --szary: #5b6877; --linia: #d5dbe2; }
+* { box-sizing: border-box; }
+body { margin: 0; padding: 2px; font: 16px/1.45 system-ui, sans-serif; color: var(--tusz); background: #fff; }
+svg { display: block; width: 100%; height: auto; }
+svg text { font: 17px system-ui, sans-serif; fill: var(--tusz); }
+.optyka text, .duzy text { font-size: 19px; }
+.optyka text { paint-order: stroke; stroke: #eef5fa; stroke-width: 5px; stroke-linejoin: round; }
+.scena { border: 1px solid var(--linia); border-radius: 8px; overflow: hidden; }
+.chwyt { cursor: grab; }
+.chwyt:active { cursor: grabbing; }
+.podpis { margin: 10px 0 2px; color: var(--szary); font-size: 0.9rem; }
+.suwaki { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 4px 18px; margin: 10px 0; }
+.suwaki label { display: block; }
+.suwaki b { float: right; font-variant-numeric: tabular-nums; }
+.suwaki input { width: 100%; height: 30px; margin: 0; accent-color: #334155; }
+.wartosci { margin: 8px 0; padding: 0; list-style: none; font-variant-numeric: tabular-nums; }
+.wartosci li { padding: 4px 0; }
+.wartosci b { white-space: nowrap; }
+button { font: inherit; margin-top: 10px; padding: 7px 14px; margin-right: 6px; border: 1px solid #334155; border-radius: 6px; background: #fff; color: var(--tusz); cursor: pointer; }
+button[aria-pressed="true"] { background: #e4eafc; border-color: #2f5fe0; }
+button:focus-visible, input:focus-visible { outline: 3px solid #60a5fa; outline-offset: 2px; }
+.sem { font-size: 1.35em; line-height: 1; }
+.gaz text, .orbita text { font-size: 19px; paint-order: stroke; stroke: #fff; stroke-width: 5px; stroke-linejoin: round; }
+.slupki { margin: 10px 0; }
+.slupki > div { display: grid; grid-template-columns: 6.8em 1fr 5.6em; gap: 10px; align-items: center; padding: 3px 0; }
+.slupki > div > i { display: flex; height: 16px; border-radius: 4px; background: #eef1f5; overflow: hidden; }
+.slupki u { flex: none; }
+.slupki > div > b { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+/* Wygląd animacji w wersji webowej; dołączany do stylu z src/matura/animacje/. */
+@font-face { font-family: Lexend; font-weight: 100 900; font-display: swap; src: url(../vendor/lexend/lexend-latin-wght-normal.woff2) format("woff2"); unicode-range: U+0000-00FF, U+2000-206F, U+2212; }
+@font-face { font-family: Lexend; font-weight: 100 900; font-display: swap; src: url(../vendor/lexend/lexend-latin-ext-wght-normal.woff2) format("woff2"); unicode-range: U+0100-02BA, U+1E00-1E9F; }
+:root { --tusz: #24222a; --szary: #5f5d69; --linia: #e3e3ea; }
+body { font-family: Lexend, system-ui, sans-serif; font-size: 15px; padding: 0 0 6px; }
+svg text { font-family: Lexend, system-ui, sans-serif; font-size: 16px; }
+.scena { border: 0; border-radius: 10px; }
+.podpis { margin-top: 12px; }
+.suwaki { gap: 6px 22px; margin: 14px 0; }
+.suwaki input { accent-color: #2f5fe0; }
+.wartosci { padding: 8px 14px; border-radius: 12px; background: #f6f6fa; }
+button { min-height: 44px; padding: 8px 18px; margin-right: 10px; font-weight: 600; border: 2px solid #e3e3ea; border-bottom-width: 4px; border-radius: 12px; }
+/* Skrócony widok na stronie startowej: sama scena i pierwszy wynik. */
+.skrot #animacja > :not(.scena):not(.wartosci), .skrot .wartosci li:nth-child(n + 2) { display: none; }
+.skrot .wartosci { margin-bottom: 0; font-size: 1.12rem; }
+</style></head><body><div id="animacja"></div><script>document.body.classList.toggle("skrot", /[?&]skrot/.test(location.search));</script><script>// Narzędzia wspólne dla animacji.
+const G = 9.81;
+
+function liczba(x, miejsca = 2) {
+  return x.toFixed(miejsca).replace(".", ",").replace("-", "−");
+}
+
+function ogranicz(x, od, do_) {
+  return Math.min(do_, Math.max(od, x));
+}
+
+// Strzałka SVG od (x, y) o składowych (dx, dy); za krótka nie jest rysowana.
+function strzalka(element, x, y, dx, dy) {
+  const d = Math.hypot(dx, dy);
+  if (d < 3) return element.setAttribute("d", "");
+  const [ux, uy] = [dx / d, dy / d];
+  const grot = Math.min(12, d);
+  const [bx, by] = [x + dx - ux * grot, y + dy - uy * grot];
+  element.setAttribute(
+    "d",
+    `M${x} ${y}L${bx} ${by}M${bx - uy * 5} ${by + ux * 5}L${x + dx} ${y + dy}L${bx + uy * 5} ${by - ux * 5}Z`
+  );
+}
+
+// Chwytanie obiektu myszą lub palcem; ``ruch`` dostaje współrzędne w układzie rysunku.
+function chwytanie(svg, obiekt, ruch, koniec = () => {}) {
+  let trzyma = false;
+  const punkt = (z) => new DOMPoint(z.clientX, z.clientY).matrixTransform(svg.getScreenCTM().inverse());
+  // Samo touch-action nie działa na grupach SVG: przeglądarka przerywała chwyt i przewijała stronę.
+  obiekt.addEventListener("touchstart", (z) => z.preventDefault(), { passive: false });
+  obiekt.addEventListener("pointerdown", (z) => {
+    trzyma = true;
+    obiekt.setPointerCapture(z.pointerId);
+    z.preventDefault();
+    ruch(punkt(z));
+  });
+  obiekt.addEventListener("pointermove", (z) => trzyma && ruch(punkt(z)));
+  const pusc = () => {
+    if (trzyma) koniec();
+    trzyma = false;
+  };
+  obiekt.addEventListener("pointerup", pusc);
+  obiekt.addEventListener("pointercancel", pusc);
+}
+
+// Pętla animacji; ``klatka`` dostaje czas od poprzedniej klatki w sekundach.
+function petla(klatka) {
+  let poprzednio = null;
+  const krok = (teraz) => {
+    klatka(poprzednio === null ? 0 : Math.min(0.05, (teraz - poprzednio) / 1000));
+    poprzednio = teraz;
+    requestAnimationFrame(krok);
+  };
+  requestAnimationFrame(krok);
+}
+
+function suwak(id, opis, od, do_, krok) {
+  return `<label>${opis} <b id="w${id}"></b><input type="range" id="${id}" min="${od}" max="${do_}" step="${krok}"></label>`;
+}
+
+function legenda(x, y, pozycje) {
+  return `<g transform="translate(${x} ${y})">${pozycje
+    .map(([kolor, opis], i) => `<path d="M0 ${24 * i}h22" stroke="${kolor}" stroke-width="5"/><text x="30" y="${24 * i + 6}">${opis}</text>`)
+    .join("")}</g>`;
+}
+
+// Suwaki oraz przyciski „Zatrzymaj” i „Dane z zadania”; zwraca obiekt z polem ``stoi``.
+function sterowanie(element, nazwy, ustaw, wroc) {
+  const $ = (id) => element.querySelector("#" + id);
+  const stan = { stoi: false };
+  for (const nazwa of nazwy) $(nazwa).addEventListener("input", (z) => ustaw(nazwa, +z.target.value));
+  $("stop").addEventListener("click", () => {
+    stan.stoi = !stan.stoi;
+    $("stop").textContent = stan.stoi ? "Wznów" : "Zatrzymaj";
+  });
+  $("powrot").addEventListener("click", wroc);
+  return stan;
+}
+
+const PRZYCISKI = '<button id="stop">Zatrzymaj</button><button id="powrot">Dane z zadania</button>';
+
+// Części wspólne dla animacji o gazie i o orbitach: układ współrzędnych, uchwyty, słupki, zapis liczb i symboli.
+// Liczba bez zbędnych zer na końcu.
+const krotko = (x, miejsca = 2) => liczba(+x.toFixed(miejsca), miejsca).replace(/(,\d*?)0+$/, "$1").replace(/,$/, "");
+
+// Indeks dolny i górny: w HTML oraz w tekście SVG.
+const dol = (a, b) => `<i>${a}</i><sub>${b}</sub>`;
+const ind = (a, b, dy = 5) => `${a}<tspan dy="${dy}" style="font-size:72%">${b}</tspan>`;
+
+// Układ współrzędnych z siatką; ``osie`` przyjmuje podziałki [wartość, opis].
+function uklad({ x, y, szer, wys, xmax, ymax }) {
+  const X = (v) => x + (v / xmax) * szer;
+  const Y = (p) => y - (p / ymax) * wys;
+  return {
+    X,
+    Y,
+    zX: (px) => ((px - x) / szer) * xmax,
+    zY: (py) => ((y - py) / wys) * ymax,
+    osie: (osX, osY, opisX, opisY) => `
+      <path d="${osX.map(([v]) => `M${X(v)} ${y}V${y - wys}`).join("")}${osY.map(([p]) => `M${x} ${Y(p)}H${x + szer}`).join("")}" stroke="#c3ccd6" stroke-dasharray="6 5"/>
+      <path d="M${x} ${y + 6}V${y - wys - 14}M${x - 6} ${y}H${x + szer + 14}" stroke="#1d2733" stroke-width="3"/>
+      <path d="M${x - 6} ${y - wys - 10}l6 -14l6 14ZM${x + szer + 10} ${y - 6}l14 6l-14 6Z" fill="#1d2733"/>
+      ${osX.map(([v, o]) => `<text x="${X(v)}" y="${y + 26}" text-anchor="middle">${o}</text>`).join("")}
+      ${osY.map(([p, o]) => `<text x="${x - 12}" y="${Y(p) + 6}" text-anchor="end">${o}</text>`).join("")}
+      <text x="${x - 14}" y="${y + 22}" text-anchor="end">0</text>
+      <text x="${x + szer + 20}" y="${y + 26}" text-anchor="end">${opisX}</text>
+      <text x="${x + 14}" y="${y - wys - 8}">${opisY}</text>`,
+  };
+}
+
+// Grot pokazujący kierunek w środku odcinka z (x1, y1) do (x2, y2).
+function grot(x1, y1, x2, y2) {
+  const kat = (Math.atan2(y2 - y1, x2 - x1) * 180) / Math.PI;
+  return `<path d="M-7 -8L9 0L-7 8Z" transform="translate(${(x1 + x2) / 2} ${(y1 + y2) / 2}) rotate(${kat})"/>`;
+}
+
+// Uchwyt do przeciągania z dużym polem dotyku.
+const uchwyt = (id, barwa = "#1d2733") => `<g id="${id}" class="chwyt"><circle r="30" fill="transparent"/><circle r="11" fill="${barwa}" stroke="#fff" stroke-width="3"/></g>`;
+
+// Słupki pod rysunkiem: [id, opis]; ``slupek`` ustawia części [wartość, barwa] i podpis.
+const slupki = (lista) => `<div class="slupki">${lista.map(([id, opis]) => `<div><span>${opis}</span><i id="${id}"></i><b id="o${id}"></b></div>`).join("")}</div>`;
+
+function slupek(element, id, czesci, max, opis = "") {
+  element.querySelector("#" + id).innerHTML = czesci.map(([w, barwa]) => `<u style="width:${ogranicz((100 * Math.abs(w)) / max, 0, 100)}%;background:${barwa}"></u>`).join("");
+  element.querySelector("#o" + id).innerHTML = opis;
+}
+
+// Wspólne części animacji o orbitach. Odległość w au, czas w latach, masa centrum w masach Słońca: wtedy a³/T² = M.
+const BARWY = { v: "#2f6fd0", F: "#d64f42", a: "#0f9d77", pole: "#f2b84b", Ziemia: "#3b7ddd", Slonce: "#f5b301", U: "#8b5cf6" };
+const V_ZIEMI = 29.78; // prędkość Ziemi na orbicie w km/s, czyli 2π au na rok
+
+const ulamek = (x) => x - Math.floor(x);
+
+// Równanie Keplera E − e·sin E = M dla M od 0 do 2π; z punktu startowego π metoda Newtona zawsze jest zbieżna.
+function kepler(M, e) {
+  let E = Math.PI;
+  for (let i = 0; i < 50; i++) {
+    const d = (E - e * Math.sin(E) - M) / (1 - e * Math.cos(E));
+    E -= d;
+    if (Math.abs(d) < 1e-12) break;
+  }
+  return E;
+}
+
+// Orbita o najmniejszej odległości rP i największej rA. Centrum leży w punkcie (0, 0), punkt P w (−rP, 0), punkt A w (rA, 0).
+// ``faza`` to część okresu od przejścia przez P; ciało rusza z P w stronę dodatnich y.
+function orbita(rP, rA, masa = 1) {
+  const a = (rP + rA) / 2;
+  const [e, b, T] = [(rA - rP) / (rA + rP), Math.sqrt(rP * rA), Math.sqrt(a ** 3 / masa)];
+  return {
+    a,
+    b,
+    e,
+    T,
+    stan(faza) {
+      const E = kepler(2 * Math.PI * ulamek(faza), e);
+      const [s, c] = [Math.sin(E), Math.cos(E)];
+      const w = (2 * Math.PI) / T / (1 - e * c);
+      const [vx, vy] = [a * s * w, b * c * w];
+      return { x: a * (e - c), y: b * s, r: a * (1 - e * c), vx, vy, v: Math.hypot(vx, vy) };
+    },
+    // Faza punktu orbity leżącego w tym samym kierunku co (x, y).
+    faza(x, y) {
+      const E = Math.atan2(y / b, e - x / a);
+      return ulamek((E - e * Math.sin(E)) / (2 * Math.PI));
+    },
+  };
+}
+
+// Strzałka z literą; ``rysujWektor`` ustawia ją od (x, y) o składowych (dx, dy), literę przy grocie albo obok środka.
+const wektor = (id, barwa, opis = "") =>
+  `<path id="${id}" fill="${barwa}" stroke="${barwa}" stroke-width="4"/>${opis ? `<text id="n${id}" text-anchor="middle" style="fill:${barwa};font-style:italic">${opis}</text>` : ""}`;
+
+function rysujWektor(element, id, x, y, dx, dy, obok = false) {
+  strzalka(element.querySelector("#" + id), x, y, dx, dy);
+  const napis = element.querySelector("#n" + id);
+  if (!napis) return;
+  const d = Math.hypot(dx, dy) || 1;
+  const [ux, uy] = [dx / d, dy / d];
+  ustawTekst(napis, obok ? x + dx / 2 - uy * 16 : x + dx + ux * 15, (obok ? y + dy / 2 + ux * 16 : y + dy + uy * 15) + 6);
+  napis.setAttribute("visibility", d < 12 ? "hidden" : "visible");
+}
+
+// Uchwyt orbity: pusty w środku, żeby nie wyglądał jak ciało niebieskie.
+const raczka = (id) => `<g id="${id}" class="chwyt"><circle r="30" fill="transparent"/><circle r="9" fill="#fff" stroke="#1d2733" stroke-width="4"/></g>`;
+
+// Podpis o środku w (x, y). Gdyby wystawał poza rysunek, trafia do (x2, y2), a na koniec jest dosuwany do brzegu.
+function ustawTekst(element, x, y, x2 = x, y2 = y) {
+  const { width, height } = element.ownerSVGElement.viewBox.baseVal;
+  const w = Math.min(x, x2, width - x, width - x2) < 80 ? element.getComputedTextLength() / 2 + 4 : 0;
+  if (x < w || x > width - w || y < 20 || y > height - 8) [x, y] = [x2, y2];
+  element.setAttribute("x", ogranicz(x, w, width - w));
+  element.setAttribute("y", ogranicz(y, 20, height - 8));
+}
+
+// Zapis wykładniczy, na przykład 3,6 · 10⁶.
+function naukowa(x, miejsca = 1) {
+  let n = Math.floor(Math.log10(x));
+  if (+(x / 10 ** n).toFixed(miejsca) >= 10) n += 1;
+  return `${liczba(x / 10 ** n, miejsca)} · 10<sup>${n}</sup>`;
+}
+
+// Liczba lat z właściwą formą słowa: 51 lat, 22 lata, 4,7 roku.
+function lata(T) {
+  if (T < 10) return `${liczba(T, 1)} roku`;
+  const n = Math.round(T);
+  return `${n} ${n % 10 >= 2 && n % 10 <= 4 && Math.floor(n / 10) % 10 !== 1 ? "lata" : "lat"}`;
+}
+
+// Wspólne części animacji o toczących się walcach.
+const RAD = Math.PI / 180;
+const KOLOR = { W1: "#5b7fb5", W2: "#e0912f", post: "#2f6fd0", obr: "#d64f42", zapas: "#cbd5e1", Q: "#475569", T: "#0f766e" };
+const K = (n) => dol("k", n);
+
+// Tarcza walca: otwór i promień, po którym widać obrót.
+const tarcza = (id, R, barwa) => `<circle r="${R}" fill="${barwa}" stroke="#1d2733" stroke-width="1.5"/><circle id="${id}otwor" fill="#fff" stroke="#1d2733" stroke-width="1.5"/><path id="${id}znak" stroke="#1d2733" stroke-width="4"/>`;
+
+function ustawTarcze($, id, R, w, obrot) {
+  $(id + "otwor").setAttribute("r", w * R);
+  const [c, s] = [Math.cos(obrot), Math.sin(obrot)];
+  $(id + "znak").setAttribute("d", `M${w * R * c} ${w * R * s}L${R * c} ${R * s}`);
+}
+
+// Legenda barw jako tekst strony, czytelna także na telefonie.
+const legendaBarw = (lista) => `<p class="podpis">${lista
+  .map(([barwa, opis]) => `<span style="white-space:nowrap;margin-right:14px"><span style="display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:-2px;background:${barwa}"></span> ${opis}</span>`)
+  .join(" ")}</p>`;
+
+// Twarde spacje między liczbą i jednostką w opisach pod rysunkiem.
+function sklejJednostki(element) {
+  for (const li of element.querySelectorAll(".wartosci li")) li.innerHTML = li.innerHTML.replace(/(\d) (?=(g|kg|cm|m|N|s|Hz)(?![a-ząćęłńóśźż]))/g, "$1\u00a0");
+}
+
+// Wartość x zaokrąglona do kroku suwaka i ograniczona do jego zakresu.
+const naZakres = ([, od, do_, krok], x) => +ogranicz(Math.round(x / krok) * krok, od, do_).toFixed(2);
+
+// Wspólne części animacji o drganiach: sprężyna, wykres zależności od czasu, powtarzanie całych okresów.
+const SILY = { s: "#d64f42", g: "#8b5cf6", w: "#0f766e", v: "#2f6fd0", a: "#e0912f" };
+
+// Zwoje sprężyny od s1 do s2 na prostej b; ``pion`` wybiera sprężynę pionową albo poziomą.
+function zwoje(s1, s2, b, pion = true, n = 9, r = 11) {
+  const punkt = (s, d) => (pion ? `${(b + d).toFixed(1)} ${s.toFixed(1)}` : `${s.toFixed(1)} ${(b + d).toFixed(1)}`);
+  const [od, krok] = [s1 + 8, (s2 - s1 - 16) / (2 * n)];
+  const srodek = Array.from({ length: 2 * n }, (_, i) => punkt(od + (i + 0.5) * krok, i % 2 ? -r : r));
+  return `M${[punkt(s1, 0), punkt(od, 0), ...srodek, punkt(s2 - 8, 0), punkt(s2, 0)].join("L")}`;
+}
+
+// Wykres wielkości o obu znakach: oś czasu na wysokości y, zakres ±max na wysokości ±wys.
+function wykresCzasu({ x, y, szer, wys, tmax, max, kt, kw, mt = 1, mw = 1, opis }) {
+  const X = (t) => x + (t / tmax) * szer;
+  const Y = (w) => y - (w / max) * wys;
+  const podzialka = (krok, do_, od = 0) => Array.from({ length: Math.round((do_ - od) / krok) + 1 }, (_, i) => +(od + i * krok).toFixed(3));
+  const [czasy, wartosci] = [podzialka(kt, Math.floor(tmax / kt + 1e-9) * kt), podzialka(kw, max, -max)];
+  return {
+    X,
+    Y,
+    krzywa: (f) => "M" + Array.from({ length: 241 }, (_, i) => `${X((i / 240) * tmax).toFixed(1)} ${Y(f((i / 240) * tmax)).toFixed(1)}`).join("L"),
+    osie: `<path d="${czasy.map((t) => `M${X(t)} ${y - wys}V${y + wys}`).join("")}${wartosci.map((w) => `M${x} ${Y(w)}h${szer}`).join("")}" stroke="#d5dbe2"/>
+      <path d="M${x} ${y + wys}V${y - wys - 8}M${x} ${y}h${szer + 8}" stroke="#1d2733" stroke-width="2.5"/>
+      ${czasy.map((t) => `<text x="${X(t)}" y="${y + wys + 22}" text-anchor="middle">${t ? liczba(t, mt) : 0}</text>`).join("")}
+      ${wartosci.map((w) => `<text x="${x - 8}" y="${Y(w) + 6}" text-anchor="end">${w ? liczba(w, mw) : 0}</text>`).join("")}
+      <text x="${x + szer + 14}" y="${y + 6}"><tspan font-style="italic">t</tspan>, s</text>
+      <text x="${x}" y="${y - wys - 16}" text-anchor="middle">${opis}</text>`,
+  };
+}
+
+// Najdłuższy czas złożony z całych okresów: po nim animacja wraca do zera bez skoku.
+const caleOkresy = (T, tmax) => Math.max(1, Math.floor(tmax / T + 1e-9)) * T;
+const procent = (x) => `${Math.round(100 * Math.abs(x))}%`;
+
+// Linia wymiarowa z kreskami na końcach, pozioma albo pionowa.
+const wymiar = (x1, y1, x2, y2) => `M${x1} ${y1}L${x2} ${y2}` + (x1 === x2 ? `M${x1 - 6} ${y1}h12M${x2 - 6} ${y2}h12` : `M${x1} ${y1 - 6}v12M${x2} ${y2 - 6}v12`);
+
+// Wspólne części animacji o magnetyzmie: symbole pola prostopadłego do rysunku, stałe, spacje przed jednostkami.
+const [LADUNEK, M_ELEKTRON, M_PROTON] = [1.602e-19, 9.109e-31, 1.673e-27];
+const PRAD = "#e0912f";
+
+// Symbole pola w węzłach siatki; ``ustawPole`` wybiera zwrot: przed płaszczyznę (kropka) albo za nią (krzyżyk).
+const pole = (xs, ys) => {
+  const wezly = xs.flatMap((x) => ys.map((y) => [x, y]));
+  return `<g fill="none" stroke="#a3b1c2" stroke-width="2">${wezly.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="8"/>`).join("")}
+    <path id="krzyzyki" d="${wezly.map(([x, y]) => `M${x - 5.5} ${y - 5.5}l11 11M${x + 5.5} ${y - 5.5}l-11 11`).join("")}"/><g id="kropki" fill="#a3b1c2" stroke="none">${wezly.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="3"/>`).join("")}</g></g>`;
+};
+
+function ustawPole(element, przed) {
+  element.querySelector("#kropki").setAttribute("visibility", przed ? "visible" : "hidden");
+  element.querySelector("#krzyzyki").setAttribute("visibility", przed ? "hidden" : "visible");
+}
+
+function sklejMagnes(element) {
+  for (const li of element.querySelectorAll(".wartosci li")) li.innerHTML = li.innerHTML.replace(/(\d) (?=(cm|m|s|ns|N|mN|T|mT|V|A|mA|W|mW|Ω)(?![a-ząćęłńóśźż]))/g, "$1\u00a0");
+}
+
+// Elektrony krążące w jednorodnym polu magnetycznym (maj 2026, zadanie 9). B w mT, prędkość w 10⁶ m/s.
+const fizyka = {
+  okres: (B) => (2 * Math.PI * M_ELEKTRON) / (LADUNEK * B * 1e-3), // w sekundach
+  promien: (v, B) => (100 * M_ELEKTRON * v * 1e6) / (LADUNEK * B * 1e-3), // w centymetrach
+};
+
+function start(element, dane) {
+  const [CX, CY, CM, WYS] = [166, 166, 40, 332]; // środek okręgów, piksele na centymetr
+  const suwaki = { B: ["Indukcja pola", 1, 3, 0.05], v1: ["1. elektron, <i>v</i>", 1, 6, 0.5], v2: ["2. elektron, <i>v</i>", 1, 6, 0.5] };
+  const nazwy = Object.keys(suwaki);
+  const BARWA = [SILY.v, PRAD];
+  const w = uklad({ x: 412, y: 270, szer: 190, wys: 200, xmax: 3.2, ymax: 40 });
+  element.innerHTML = `
+    <div class="scena"><svg id="scena" class="orbita" viewBox="0 0 640 ${WYS}" role="img" aria-label="Dwa elektrony krążące w polu magnetycznym">
+      <rect width="640" height="${WYS}" fill="#fff"/>
+      ${pole([26, 96, 166, 236, 306], [26, 96, 166, 236, 306])}
+      <path id="promien" stroke="#94a3b8" stroke-width="2.5"/>
+      ${[1, 2].map((i) => `<circle id="okr${i}" cx="${CX}" cy="${CY}" fill="none" stroke="${BARWA[i - 1]}" stroke-width="2.5"/>`).join("")}
+      ${[1, 2].map((i) => wektor(`rv${i}`, BARWA[i - 1])).join("")}
+      ${[1, 2].map((i) => `<g id="e${i}"><circle r="10" fill="${BARWA[i - 1]}" stroke="#fff" stroke-width="2"/><path d="M-5 0h10" stroke="#fff" stroke-width="2.5"/></g>`).join("")}
+      ${w.osie([1, 2, 3].map((x) => [x, x]), [10, 20, 30].map((x) => [x, x]), "", '<tspan font-style="italic">T</tspan>, ns')}<text x="626" y="316" text-anchor="end"><tspan font-style="italic">B</tspan>, mT</text>
+      <path id="krzywa" fill="none" stroke="${SILY.w}" stroke-width="3.5"/><path id="odczyt" fill="none" stroke="${SILY.w}" stroke-width="2" stroke-dasharray="5 4"/><circle id="punkt" r="8" fill="${SILY.w}" stroke="#fff" stroke-width="2"/>
+    </svg></div>
+    ${legendaBarw([[BARWA[0], "1. elektron"], [BARWA[1], "2. elektron"], [SILY.w, "okres obiegu"]])}
+    <p class="podpis">Oba elektrony krążą w tym samym polu. Prędkości przyjęliśmy sami, bo zadanie ich nie podaje. Pole na rysunku jest zwrócone za płaszczyznę. Ruch jest zwolniony około 200 milionów razy.</p>
+    <div class="suwaki">${nazwy.map((n) => suwak(n, ...suwaki[n])).join("")}</div>
+    <ul class="wartosci"><li id="li0"></li><li id="li1"></li><li id="li2"></li><li id="li3"></li></ul>
+    ${PRZYCISKI}`;
+  const $ = (id) => element.querySelector("#" + id);
+  let s, obieg;
+  const r = (i) => fizyka.promien(s["v" + i], s.B);
+  function odnow() {
+    opisz();
+    sklejMagnes(element);
+    rysuj();
+  }
+  function ustaw(nazwa, wartosc) {
+    s[nazwa] = naZakres(suwaki[nazwa], wartosc);
+    odnow();
+  }
+  function wroc() {
+    s = { B: dane.B, v1: dane.v1, v2: dane.v2 };
+    obieg = 0;
+    odnow();
+  }
+  function opisz() {
+    for (const n of nazwy) $(n).value = s[n];
+    ustawPole(element, false);
+    $("wB").textContent = `${liczba(s.B)} mT`;
+    for (const i of [1, 2]) {
+      $("wv" + i).innerHTML = `${krotko(s["v" + i], 1)}·10<sup>6</sup> m/s`;
+      $("okr" + i).setAttribute("r", CM * r(i));
+    }
+    const T = fizyka.okres(s.B);
+    $("krzywa").setAttribute("d", "M" + Array.from({ length: 61 }, (_, i) => 0.9 + (i / 60) * 2.3).map((b) => `${w.X(b).toFixed(1)} ${w.Y(1e9 * fizyka.okres(b)).toFixed(1)}`).join("L"));
+    $("odczyt").setAttribute("d", `M${w.X(s.B)} ${w.Y(0)}V${w.Y(T * 1e9)}H${w.X(0)}`);
+    $("punkt").setAttribute("cx", w.X(s.B));
+    $("punkt").setAttribute("cy", w.Y(T * 1e9));
+    $("li1").innerHTML = `Siła Lorentza jest siłą dośrodkową: <i>mv</i><sup>2</sup>/<i>r</i> = <i>evB</i>, więc <i>v</i>/<i>r</i> = <i>eB</i>/<i>m</i>. Promienie na rysunku: ${liczba(r(1), 1)} cm i ${liczba(r(2), 1)} cm`;
+    $("li2").innerHTML = `Okres <i>T</i> = 2π<i>r</i>/<i>v</i> = 2π<i>m</i>/(<i>eB</i>). Prędkość i promień się upraszczają: szybszy elektron ma do przebycia dłuższy okrąg`;
+    $("li3").innerHTML = `<i>T</i> = 2 · 3,142 · 9,109 · 10<sup>−31</sup> / (1,602 · 10<sup>−19</sup> · ${liczba(s.B)} · 10<sup>−3</sup>) s ≈ <b>${naukowa(T, 2).replace("-", "−")} s</b>`;
+  }
+  function rysuj() {
+    const q = Math.PI / 2 - 2 * Math.PI * obieg; // elektron w polu zwróconym za płaszczyznę krąży zgodnie z ruchem wskazówek zegara
+    const [c, z] = [Math.cos(q), Math.sin(q)];
+    const R = Math.max(r(1), r(2)) * CM;
+    $("promien").setAttribute("d", `M${CX} ${CY}L${CX + R * c} ${CY - R * z}`);
+    for (const i of [1, 2]) {
+      const [x, y] = [CX + CM * r(i) * c, CY - CM * r(i) * z];
+      $("e" + i).setAttribute("transform", `translate(${x} ${y})`);
+      const dl = 14 + 7 * s["v" + i];
+      rysujWektor(element, "rv" + i, x, y, dl * z, dl * c);
+    }
+    const n = Math.floor(obieg + 1e-9);
+    $("li0").innerHTML = `Liczba pełnych obiegów obu elektronów: <b>${n}</b>. ${s.v1 === s.v2 ? "Mają tę samą prędkość, więc krążą po tym samym okręgu" : "Mają różne prędkości i różne okręgi, a mimo to kończą obieg w tej samej chwili"}`;
+  }
+  const stan = sterowanie(element, nazwy, ustaw, wroc);
+  wroc();
+  petla((dt) => {
+    if (stan.stoi || !dt) return;
+    obieg += dt / (2e8 * fizyka.okres(s.B));
+    rysuj();
+  });
+}
+
+const ANIMACJA = { fizyka, start };
+
+ANIMACJA.start(document.getElementById("animacja"), JSON.parse(decodeURIComponent(location.hash.slice(1))));</script></body></html>
